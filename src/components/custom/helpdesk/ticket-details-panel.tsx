@@ -807,7 +807,6 @@ type TagProps = {
   onAddTag: (tagId: string) => void;
   /** Asks first: taking a tag off can change the ticket's SLA. */
   onRequestTagRemoval: (tagId: string) => void;
-  onCreateTag: (name: string, color: string) => void;
 };
 
 export type TicketDetailsProps = TagProps & {

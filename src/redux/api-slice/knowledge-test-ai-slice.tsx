@@ -219,6 +219,40 @@ type ApiTestAnswer = {
   comparison_block?: ProductComparisonBlock[];
   confidence: number | null;
   test_question_id: string | null;
+  /** The AI's own view; null when the question was blocked. */
+  answered: boolean | null;
+  blocked: boolean;
+  /** The chat's id, made by the backend with the chat's first question; null when the chat was not kept. */
+  session_id: string | null;
+  /** The ids the backend keeps the question and answer under; null when the chat was not kept. */
+  question_id: string | null;
+  answer_id: string | null;
+  /** When the backend clears the chat if it is left alone; null when it was not kept. */
+  expires_at: string | null;
+  /** The browser expected a chat that had already ended, so this answer started a new one. */
+  session_reset: boolean;
+};
+
+/** The Test AI chat's state: what is shown, and which backend chat it belongs to. */
+type TestChat = {
+  TestChatItems: TestMessage[];
+  TestChatPendingQuestion: string | null;
+  TestChatError: string | null;
+  /** The backend chat this tab's messages belong to; the backend makes it with the first question. */
+  TestChatSessionId: string | null;
+  /** When the backend clears that chat if it is left alone; null until it has a message. */
+  TestChatExpiresAt: string | null;
+  /** Said above the messages, e.g. that the earlier chat ended; null when there is nothing to say. */
+  TestChatNotice: string | null;
+};
+
+const EMPTY_TEST_CHAT: TestChat = {
+  TestChatItems: [],
+  TestChatPendingQuestion: null,
+  TestChatError: null,
+  TestChatSessionId: null,
+  TestChatExpiresAt: null,
+  TestChatNotice: null,
 };
 
 export type UnansweredQuestionList = {

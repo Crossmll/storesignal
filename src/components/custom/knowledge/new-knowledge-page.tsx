@@ -1225,7 +1225,7 @@ function FaqContent({
 }: {
   rows: FaqRow[];
   onRowsChange: (next: FaqRow[]) => void;
-  /** The categories every question added here is filed under. */
+  /** The categories a question without its own is filed under. */
   categories: string[];
   onCategoriesChange: (next: string[]) => void;
   categoryOptions: KnowledgeCategoryOption[];

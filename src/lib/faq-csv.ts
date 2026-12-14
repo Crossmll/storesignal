@@ -176,13 +176,13 @@ function normalizeCategoryName(name: string): string {
 export function matchCategoryNames(
   names: string[],
   options: { id: string; name: string; isActive: boolean }[],
-): { ids: number[]; unknown: string[] } {
+): { ids: string[]; unknown: string[] } {
   const byName = new Map(
     options
       .filter((option) => option.isActive)
-      .map((option) => [normalizeCategoryName(option.name), Number(option.id)]),
+      .map((option) => [normalizeCategoryName(option.name), option.id]),
   );
-  const ids: number[] = [];
+  const ids: string[] = [];
   const unknown: string[] = [];
   names.forEach((name) => {
     const id = byName.get(normalizeCategoryName(name));
