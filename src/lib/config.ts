@@ -1101,6 +1101,9 @@ export const KNOWLEDGE_APPROVAL_WAITING_HREF = `/knowledge/categories/${KNOWLEDG
 // panel with these two tabs on the left (70%) and the AI test chat on the
 // right (30%).
 export const KNOWLEDGE_TEST_AI_HREF = "/knowledge/test-ai";
+// Said when there is nothing to test yet: no products and no knowledge items.
+export const KNOWLEDGE_TEST_AI_NEEDS_DATA_HINT =
+  "Add products or knowledge first, then you can test your AI.";
 export const KNOWLEDGE_TEST_AI_TABS = {
   questions: "questions",
   unanswered: "unanswered",
@@ -1150,7 +1153,12 @@ export const KNOWLEDGE_APPROVAL_WAITING_DESCRIPTION =
 // `KNOWLEDGE_MAX_FAQS_PER_REQUEST`, `KNOWLEDGE_MAX_URLS_PER_REQUEST` and
 // `KNOWLEDGE_DISCOVERY_MAX_SPECIFIC_PAGES`; the address length is its URL field's
 // `max_length`.
-export const KNOWLEDGE_FAQ_CAP = 20;
+// Questions that can be on the screen at once (typed or imported). They go up in
+// groups of `KNOWLEDGE_FAQ_REQUEST_CAP`, the most one request may carry.
+export const KNOWLEDGE_FAQ_CAP = 50;
+export const KNOWLEDGE_FAQ_REQUEST_CAP = 20;
+// The largest CSV file of questions that can be imported.
+export const KNOWLEDGE_FAQ_IMPORT_MAX_BYTES = 1024 * 1024;
 // Pages and links that can be added in one request.
 export const KNOWLEDGE_WEBSITE_URL_CAP = 20;
 // Specific pages that can be listed in the field at once.
