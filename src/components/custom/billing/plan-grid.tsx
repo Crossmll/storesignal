@@ -1,6 +1,7 @@
 "use client";
 
-import { IconCheck, IconMinus } from "@tabler/icons-react";
+import { IconCheck, IconChevronDown } from "@tabler/icons-react";
+import { useState } from "react";
 
 import {
   actionLabel,
@@ -18,6 +19,9 @@ import type { BillingPlan, PlanChoice } from "@/redux/api-slice/billing-slice";
 
 /** The plan highlighted as "Most popular" in the grid. */
 const POPULAR_PLAN_CODE = "pro";
+
+/** Feature rows a card shows before "More Features" opens the rest. */
+const FEATURES_PREVIEW = 5;
 
 /** The biggest yearly saving across plans, e.g. 17 for "Save 17%". */
 function bestYearlySaving(plans: BillingPlan[]) {
@@ -44,7 +48,6 @@ export default function PlanGrid({
   isLoading,
   cycle,
   onCycleChange,
-  currentCycle,
   disabled,
   onChoose,
 }: {
@@ -52,12 +55,12 @@ export default function PlanGrid({
   isLoading: boolean;
   cycle: Cycle;
   onCycleChange: (cycle: Cycle) => void;
-  /** The cycle the store pays on now, if any. */
-  currentCycle: string | null;
   /** Payments off, or a payment already in progress. */
   disabled: boolean;
   onChoose: (plan: BillingPlan, choice: PlanChoice) => void;
 }) {
+  // One switch for every card, so the cards open and close together and stay the same height.
+  const [expanded, setExpanded] = useState(false);
   const saving = bestYearlySaving(plans);
   const shown = plans.filter((plan) => plan.choices?.[cycle]);
   // "Recommended" only helps a store picking its first plan; once it pays
@@ -115,18 +118,30 @@ export default function PlanGrid({
           const price = Number(choice.amount);
           const yearly = cycle === "yearly";
           const yearlySaving = Number(plan.monthly_price) * 12 - price;
-          const changesCycle = Boolean(currentCycle && currentCycle !== cycle);
           const primary =
-            choice.action === "upgrade" || choice.action === "subscribe";
+            choice.action === "upgrade" ||
+            choice.action === "subscribe" ||
+            choice.action === "switch";
+          // "Active" (renew included) and "Currently Not Available" can't be
+          // clicked; a plan that stops renewing is kept from the plan card.
           const locked =
-            choice.action === "current" || choice.action === "unavailable";
+            choice.action === "current" ||
+            choice.action === "renew" ||
+            choice.action === "unavailable";
           const popular = plan.code === POPULAR_PLAN_CODE && !onPaidPlan;
           const custom = choice.action === "contact";
+          // Hiding a single row is not worth a button, so collapse only 2 or more.
+          const extra = plan.added_features.length - FEATURES_PREVIEW;
+          const hidden = extra > 1 ? extra : 0;
+          const rows =
+            expanded || !hidden
+              ? plan.added_features
+              : plan.added_features.slice(0, FEATURES_PREVIEW);
           return (
             <div
               key={plan.id}
               className={cn(
-                "relative flex flex-col gap-5 rounded-xl bg-card p-5 shadow-xs ring-1 ring-foreground/10",
+                "relative flex flex-col gap-4 rounded-xl bg-card p-5 shadow-xs ring-1 ring-foreground/10",
                 popular && "ring-2 ring-primary shadow-md",
                 choice.is_current && "ring-2 ring-primary",
               )}
@@ -137,7 +152,7 @@ export default function PlanGrid({
                 </Badge>
               )}
 
-              {/* Name and the current-plan tag */}
+              {/* Name (the plan in force says "Active" on its button) */}
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <Typography variant="h6" as="h4">
@@ -149,9 +164,6 @@ export default function PlanGrid({
                     </Typography>
                   )}
                 </div>
-                {choice.is_current && (
-                  <Badge className={BADGE_TONE_STYLES.accent}>Current</Badge>
-                )}
               </div>
 
               {/* Price */}
@@ -179,35 +191,56 @@ export default function PlanGrid({
                 )}
               </div>
 
-              {/* What you get: the rows the backend sends, as on the price sheet */}
-              <ul className="flex flex-col gap-2 text-sm">
-                {plan.features.map((row) => (
-                  <li
-                    key={row.key}
-                    className={cn(
-                      "flex items-start justify-between gap-3",
-                      !row.included && "text-muted-foreground",
-                    )}
+              {/* What you get: the lower plan's features, plus what the backend says is new */}
+              <div className="flex flex-col gap-2 border-t pt-3">
+                {plan.previous_plan && (
+                  <Typography
+                    variant="caption"
+                    as="p"
+                    className="font-medium text-muted-foreground"
                   >
-                    <span className="min-w-0">{row.name}</span>
-                    {row.value ? (
-                      <span className="max-w-[55%] text-right font-medium">
-                        {row.value}
-                      </span>
-                    ) : row.included ? (
-                      <IconCheck
-                        aria-label="Included"
-                        className="mt-0.5 size-4 shrink-0 text-primary"
-                      />
-                    ) : (
-                      <IconMinus
-                        aria-label="Not included"
-                        className="mt-0.5 size-4 shrink-0 text-muted-foreground/50"
-                      />
-                    )}
-                  </li>
-                ))}
-              </ul>
+                    All {plan.previous_plan} Features, Plus:
+                  </Typography>
+                )}
+                <ul className="flex flex-col gap-2 text-sm">
+                  {rows.map((row) => (
+                    <li
+                      key={row.key}
+                      className="flex items-start justify-between gap-3"
+                    >
+                      <span className="min-w-0">{row.name}</span>
+                      {row.value ? (
+                        <span className="max-w-[55%] text-right font-medium">
+                          {row.value}
+                        </span>
+                      ) : (
+                        <IconCheck
+                          aria-label="Included"
+                          className="mt-0.5 size-4 shrink-0 text-primary"
+                        />
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                {hidden > 0 && (
+                  <Button
+                    variant="link"
+                    size="xs"
+                    aria-expanded={expanded}
+                    className="self-start px-0"
+                    onClick={() => setExpanded((open) => !open)}
+                  >
+                    {expanded ? "Show Less" : `+${hidden} More Features`}
+                    <IconChevronDown
+                      data-icon="inline-end"
+                      className={cn(
+                        "transition-transform",
+                        expanded && "rotate-180",
+                      )}
+                    />
+                  </Button>
+                )}
+              </div>
 
               {/* Action */}
               <div className="mt-auto flex flex-col">
@@ -227,7 +260,7 @@ export default function PlanGrid({
                     disabled={disabled || locked}
                     onClick={() => onChoose(plan, choice)}
                   >
-                    {actionLabel(choice.action, cycle, changesCycle)}
+                    {actionLabel(choice.action)}
                   </Button>
                 )}
               </div>
