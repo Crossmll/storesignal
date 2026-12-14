@@ -51,19 +51,26 @@ export const LAUNCHER_TEXT_LIMITS = { count: 3, max: 20 };
 export const DEFAULT_LAUNCHER_POSITION: LauncherPosition = "bottom_right";
 export const DEFAULT_LAUNCHER_DISPLAY: DisplayStyle = "icon_text";
 
-/** How far across the page each position sits: 0 left edge, 1 right edge. */
-const POSITIONS: { value: LauncherPosition; label: string; x: number }[] = [
-  { value: "bottom_left", label: "Bottom left", x: 0 },
-  { value: "bottom_center_left", label: "Center left", x: 0.25 },
-  { value: "bottom_center", label: "Bottom center", x: 0.5 },
-  { value: "bottom_center_right", label: "Center right", x: 0.75 },
-  { value: "bottom_right", label: "Bottom right", x: 1 },
+/**
+ * Where each position sits: `x` across the page (0 left edge, 1 right edge),
+ * `middle` halfway up the page instead of at the bottom.
+ */
+const POSITIONS: {
+  value: LauncherPosition;
+  label: string;
+  x: number;
+  middle: boolean;
+}[] = [
+  { value: "bottom_left", label: "Bottom Left", x: 0, middle: false },
+  { value: "bottom_center", label: "Bottom Center", x: 0.5, middle: false },
+  { value: "bottom_right", label: "Bottom Right", x: 1, middle: false },
+  { value: "center_left", label: "Center Left", x: 0, middle: true },
+  { value: "center_right", label: "Center Right", x: 1, middle: true },
 ];
 
 const DISPLAYS: { value: DisplayStyle; label: string }[] = [
   { value: "icon_text", label: "Icon and text" },
   { value: "icon_only", label: "Icon only" },
-  { value: "text_only", label: "Text only" },
 ];
 
 type PreviewDevice = "desktop" | "mobile";
@@ -130,7 +137,8 @@ export default function CustomizationLauncher({
           <div className="flex flex-col gap-1">
             <FieldLabel>Position</FieldLabel>
             <FieldDescription>
-              Along the bottom of the page, on desktop and mobile.
+              Along the bottom, or halfway up the left or right edge. Same on
+              desktop and mobile.
             </FieldDescription>
           </div>
           <RadioGroup
@@ -138,7 +146,7 @@ export default function CustomizationLauncher({
             onValueChange={(value) =>
               onPositionChange(value as LauncherPosition)
             }
-            className="grid grid-cols-2 gap-3 sm:grid-cols-5"
+            className="grid grid-cols-2 gap-3 sm:grid-cols-3"
           >
             {POSITIONS.map((option) => (
               <FieldLabel
@@ -148,7 +156,7 @@ export default function CustomizationLauncher({
               >
                 <Field orientation="horizontal">
                   <FieldContent>
-                    <PositionDiagram x={option.x} />
+                    <PositionDiagram x={option.x} middle={option.middle} />
                     <FieldTitle>{option.label}</FieldTitle>
                   </FieldContent>
                   <RadioGroupItem
@@ -336,12 +344,23 @@ export function TextListField({
                   </Button>
                 )}
               </div>
-              <Typography
-                variant="caption"
-                className={length >= maxLength ? "text-destructive" : undefined}
-              >
-                {length}/{maxLength} characters
-              </Typography>
+              {/* The list's error under the last box, its count on the right. */}
+              <div className="flex items-start justify-between gap-3">
+                {index === texts.length - 1 && error ? (
+                  <FieldErrorText message={error} />
+                ) : (
+                  <span />
+                )}
+                <Typography
+                  variant="caption"
+                  className={cn(
+                    "shrink-0",
+                    length >= maxLength && "text-destructive",
+                  )}
+                >
+                  {length}/{maxLength} characters
+                </Typography>
+              </div>
             </div>
           );
         })}
@@ -361,7 +380,6 @@ export function TextListField({
           </Button>
         </div>
       )}
-      <FieldErrorText message={error} />
     </Field>
   );
 }
@@ -376,11 +394,14 @@ export function FieldErrorText({ message }: { message?: string }) {
 }
 
 /** A page outline with a dot where the button sits. */
-function PositionDiagram({ x }: { x: number }) {
+function PositionDiagram({ x, middle }: { x: number; middle: boolean }) {
   return (
     <div className="relative mb-1 h-8 w-full rounded border bg-muted/40">
       <span
-        className="absolute bottom-1 size-2 -translate-x-1/2 rounded-full bg-primary"
+        className={cn(
+          "absolute size-2 -translate-x-1/2 rounded-full bg-primary",
+          middle ? "top-1/2 -translate-y-1/2" : "bottom-1",
+        )}
         style={{ left: `calc(8px + ${x} * (100% - 16px))` }}
       />
     </div>
@@ -411,7 +432,7 @@ export function DisplayChoice({
       <RadioGroup
         value={value}
         onValueChange={(next) => onChange(next as DisplayStyle)}
-        className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2"
       >
         {DISPLAYS.map((option) => (
           <FieldLabel
@@ -458,7 +479,8 @@ function LauncherPreview({
   iconUrl: string | null;
   themeColor: string;
 }) {
-  const x = POSITIONS.find((option) => option.value === position)?.x ?? 1;
+  const { x, middle } =
+    POSITIONS.find((option) => option.value === position) ?? POSITIONS[2];
   const mobile = device === "mobile";
   const edge = mobile ? 8 : 20;
   const width = display === "icon_only" ? 36 : 116;
@@ -502,7 +524,11 @@ function LauncherPreview({
           <div className="h-2 w-2/5 rounded bg-muted-foreground/15" />
         </div>
         <div
-          className="absolute bottom-3 flex h-9 items-center justify-center gap-2 overflow-hidden rounded-full border-2 border-white px-1 text-xs font-bold text-white shadow-md transition-all"
+          className={cn(
+            "absolute flex h-9 items-center justify-center gap-2 overflow-hidden rounded-full border-2 border-white px-1 text-xs font-bold text-white shadow-md transition-all",
+            // Halfway up the page (the button is h-9), or at the bottom.
+            middle ? "top-[calc(50%-18px)]" : "bottom-3",
+          )}
           style={{
             backgroundColor: themeColor,
             width,
