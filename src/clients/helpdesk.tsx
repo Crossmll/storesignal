@@ -3248,6 +3248,25 @@ export default function HelpDesk() {
       });
 
       toast.success(mode === "note" ? "Internal note added" : "Reply sent");
+
+      // The server assigns an unassigned ticket to the agent who replies.
+      const me = session?.user;
+      if (
+        mode !== "note" &&
+        me?.user_id &&
+        activeSupportTicket?.id === ticketId &&
+        !activeSupportTicket.internal_assignee
+      ) {
+        applyTicketRowUpdate(ticketId, {
+          internal_assignee: {
+            id: me.user_id,
+            name: me.name ?? me.email ?? "",
+            email: me.email ?? "",
+          },
+        });
+        dispatch(refreshFilterCounts());
+        loadActivity(ticketId);
+      }
     } catch {
       if (currentActiveSupportTicketIdRef.current !== ticketId) return;
       setSupportTicketMessages((current) =>
