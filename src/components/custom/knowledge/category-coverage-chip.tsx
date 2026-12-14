@@ -54,7 +54,14 @@ export function CategoryCoverageChip({
   const percent = formatPercent(entry.coverage);
   return (
     <span className="flex items-center gap-2">
-      <span className={cn(chipClassName, BADGE_TONE_STYLES[tone])}>
+      {/* A fixed width, so every bar starts and ends at the same place whatever the percentage's length. */}
+      <span
+        className={cn(
+          chipClassName,
+          "w-32 shrink-0 justify-center",
+          BADGE_TONE_STYLES[tone],
+        )}
+      >
         Coverage {percent}%
       </span>
       <Progress
