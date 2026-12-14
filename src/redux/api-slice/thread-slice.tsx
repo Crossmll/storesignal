@@ -3,7 +3,6 @@ import { axiosInstance } from "@/redux/axios-config";
 import { ENDPOINTS } from "@/lib/config";
 import { toast } from "sonner";
 import { isAxiosError } from "axios";
-import { bestErrorMessage } from "@/lib/api-errors";
 import type {
   ThreadCloseReason,
   ThreadClosedByType,
@@ -606,7 +605,7 @@ export const CreateInternalNote = createAsyncThunk(
       const data = response?.data;
 
       toast.error("Couldn't save the internal note.", {
-        description: bestErrorMessage(data, "Please try again later."),
+        description: data?.message || "Please try again later.",
       });
 
       return thunkAPI.rejectWithValue(
