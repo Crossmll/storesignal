@@ -69,7 +69,7 @@ export function TicketSlaIndicator({
 }: {
   sla: SupportTicketSla | null | undefined;
 }) {
-  const now = useNow();
+  const now = useNow(1000);
   const breach = slaNearestBreach(sla, now);
   if (!breach) {
     const due = slaDueLabel(sla, now);

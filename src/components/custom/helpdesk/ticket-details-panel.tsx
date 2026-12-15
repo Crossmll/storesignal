@@ -60,6 +60,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ticketRef } from "@/components/custom/ticket-priority-bar";
 import { useNow } from "@/hooks/use-now";
 import { capitalizeText } from "@/lib/helpers";
+import { slaDueLabel } from "@/lib/sla";
 import {
   CHANNEL_META,
   DEFAULT_TICKET_LANGUAGE,
@@ -414,16 +415,6 @@ function latestBreachedSlaRow(
       const bTime = b.eventAt ? new Date(b.eventAt).getTime() : 0;
       return bTime - aTime;
     })[0];
-}
-
-/** The open target due soonest, with its "Due in …" value. */
-function nextDueSlaRow(sla: SupportTicketSla | null | undefined, now: number) {
-  if (!sla) return undefined;
-  const dueAt = (row: SlaRow) =>
-    new Date(sla[row.key as keyof typeof SLA_LABELS].due_at ?? 0).getTime();
-  return slaRows(sla, now)
-    .filter((row) => row.tone === "primary" || row.tone === "warning")
-    .sort((a, b) => dueAt(a) - dueAt(b))[0];
 }
 
 // --- Tags ---------------------------------------------------------------
@@ -1008,7 +999,7 @@ function TicketTab(props: TicketDetailsProps) {
         ? capitalizeText(ticket.created_by_type)
         : null);
   const phone = useContext(PhoneLayout);
-  const now = useNow();
+  const now = useNow(1000);
   const valueClass = phone ? phoneValueClass : ticketControlClass;
 
   const statusRow = (
@@ -1119,11 +1110,7 @@ function TicketTab(props: TicketDetailsProps) {
   );
 
   const latestBreach = latestBreachedSlaRow(ticket.sla, now);
-  // Only while the ticket is worked on: snoozing pauses the clocks.
-  const dueLabel =
-    !latestBreach && (ticket.status === "open" || ticket.status === "reopen")
-      ? nextDueSlaRow(ticket.sla, now)?.value
-      : undefined;
+  const dueLabel = latestBreach ? null : slaDueLabel(ticket.sla, now);
   const slaRow = (
     <FieldRow label="SLA" className={insetRow}>
       <span
