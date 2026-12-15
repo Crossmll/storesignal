@@ -110,12 +110,14 @@ export default function PaymentHistoryClient({
   // Set before the first await so a fast double click can't start two payments.
   const paying = useRef(false);
 
-  const hasFilters =
-    Boolean(searchInput) ||
+  // The search box has its own clear (X), so Clear Filters only shows for
+  // the picked filters; otherwise typing alone shows two Clear buttons.
+  const hasPickedFilters =
     status !== ALL ||
     purpose !== ALL ||
     plan !== ALL ||
     Boolean(range.from || range.to);
+  const hasFilters = Boolean(searchInput) || hasPickedFilters;
 
   const clearFilters = () => {
     setSearchInput("");
@@ -546,7 +548,7 @@ export default function PaymentHistoryClient({
           </SelectContent>
         </Select>
 
-        {hasFilters ? (
+        {hasPickedFilters ? (
           <Button
             type="button"
             variant="ghost"
