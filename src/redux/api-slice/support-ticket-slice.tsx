@@ -1629,13 +1629,10 @@ const SupportTicketsSlice = createSlice({
               next: null,
               previous: null,
               results: [],
-              status_counts: {
-                open: 0,
-                snoozed: 0,
-                resolved: 0,
-                closed: 0,
-                reopen: 0,
-              },
+              // Keep the old tab counts until the new ones arrive.
+              status_counts:
+                state.FetchSupportTicketsState.FetchSupportTicketsListData
+                  .status_counts,
             };
           }
         }
