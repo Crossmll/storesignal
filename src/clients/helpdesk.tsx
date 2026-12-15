@@ -1175,7 +1175,7 @@ function ConversationPanel({
         <DropdownMenuTrigger asChild disabled={isClosed || isTranslating}>
           {trigger}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-72 p-0">
+        <DropdownMenuContent align="end" className="w-72 p-0">
           <div className="border-b px-3 py-2.5">
             <p className="text-sm font-semibold">Translate The Conversation</p>
             <p className="text-xs text-muted-foreground">
@@ -1204,6 +1204,39 @@ function ConversationPanel({
         </DropdownMenuContent>
       </DropdownMenu>
     );
+
+  // In the ticket header, beside Details: it translates the conversation,
+  // so it sits with the ticket rather than in the reply box, where it read
+  // as translating the reply being typed.
+  const translateButton = translateMenu(
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className="shrink-0"
+      aria-label="Translate the conversation"
+      title={
+        translatedLanguage
+          ? `Translated To ${translatedLanguage.name}`
+          : "Translate The Conversation"
+      }
+    >
+      {isTranslating ? (
+        <Spinner className="size-4" />
+      ) : (
+        <IconLanguage className="size-4" />
+      )}
+      {/* Icon only where the header is narrow, so the subject keeps room. */}
+      <span className="hidden lg:inline">
+        {translatedLanguage
+          ? `Translated To ${translatedLanguage.name}`
+          : "Translate"}
+      </span>
+      <span className="hidden text-xs font-normal text-destructive xl:inline">
+        Uses Balance
+      </span>
+    </Button>,
+  );
 
   const attachButton = (
     <Button
@@ -1321,6 +1354,7 @@ function ConversationPanel({
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          {translateButton}
           <Button
             variant="outline"
             size="sm"
@@ -1355,6 +1389,7 @@ function ConversationPanel({
               {customerName}
             </p>
           </div>
+          {translateButton}
           {/* Same button as the tablet header, so Details looks alike on
               every size. */}
           <Button
@@ -1653,41 +1688,7 @@ function ConversationPanel({
               onLengthChange={setReplyLength}
               useMarkdown
               toolbar="compact"
-              toolbarEnd={
-                <>
-                  {attachButton}
-                  {translateMenu(
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="gap-1.5 px-2"
-                      aria-label="Translate the conversation"
-                      title={
-                        translatedLanguage
-                          ? `Translated To ${translatedLanguage.name}`
-                          : undefined
-                      }
-                    >
-                      {isTranslating ? (
-                        <Spinner className="size-4" />
-                      ) : (
-                        <IconLanguage className="size-4" />
-                      )}
-                      {/* Icon only in a narrow composer, so the formatting
-                          buttons and this fit on one row. */}
-                      <span className="hidden @md/composer:inline">
-                        {translatedLanguage
-                          ? `Translated To ${translatedLanguage.name}`
-                          : "Translate"}
-                      </span>
-                      <span className="hidden text-xs font-normal text-destructive @md/composer:inline">
-                        Uses Balance
-                      </span>
-                    </Button>,
-                  )}
-                </>
-              }
+              toolbarEnd={attachButton}
               disabled={composerDisabled}
               placeholder={
                 noteMode
