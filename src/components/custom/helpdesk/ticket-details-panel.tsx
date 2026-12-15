@@ -59,6 +59,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ticketRef } from "@/components/custom/ticket-priority-bar";
 import { useNow } from "@/hooks/use-now";
+import { slaDueLabel } from "@/lib/sla";
 import { capitalizeText } from "@/lib/helpers";
 import {
   CHANNEL_META,
@@ -1109,15 +1110,22 @@ function TicketTab(props: TicketDetailsProps) {
   );
 
   const latestBreach = latestBreachedSlaRow(ticket.sla, now);
+  // Only while the ticket is worked on: snoozing pauses the clocks.
+  const dueLabel =
+    !latestBreach && (ticket.status === "open" || ticket.status === "reopen")
+      ? slaDueLabel(ticket.sla, now)
+      : null;
   const slaRow = (
     <FieldRow label="SLA" className={insetRow}>
       <span
         className={cn(
           plainValueClass,
-          latestBreach ? "font-medium text-red-600" : "text-muted-foreground",
+          latestBreach
+            ? "font-medium text-red-600"
+            : !dueLabel && "text-muted-foreground",
         )}
       >
-        {latestBreach ? `${latestBreach.value}` : "—"}
+        {latestBreach ? `${latestBreach.value}` : (dueLabel ?? "—")}
       </span>
     </FieldRow>
   );
