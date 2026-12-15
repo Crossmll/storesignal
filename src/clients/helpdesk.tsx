@@ -515,7 +515,7 @@ const pickParam = <T extends string>(param: string, known: readonly T[]) =>
 
 /** Who opened a ticket, as the conversation's opening card says it. */
 const CREATED_BY_LABEL: Record<SupportTicketCreatedBy, string> = {
-  ai: "AI",
+  ai: "AI Agent",
   agent: "an agent",
   email: "an email",
 };
@@ -1453,7 +1453,7 @@ function ConversationPanel({
               if (isSystem && index === 0) {
                 const creator = ticket.created_by_type
                   ? CREATED_BY_LABEL[ticket.created_by_type]
-                  : "AI";
+                  : "AI Agent";
                 const source =
                   ticket.channel === "web"
                     ? ticket.thread
@@ -1567,7 +1567,7 @@ function ConversationPanel({
                       </span>{" "}
                       · {time}
                       {isSystem
-                        ? " · summarised by AI"
+                        ? " · summarised by AI Agent"
                         : ticket.channel !== "web"
                           ? ` · by ${channelLabel(ticket.channel).toLowerCase()}`
                           : ""}
