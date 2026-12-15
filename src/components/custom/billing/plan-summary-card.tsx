@@ -267,7 +267,12 @@ export function PlanSummaryCard({
     );
   }
   const factLine = facts.filter(Boolean).join(" · ");
-
+  
+  // Show only when: (a) balance is low, (b) plan is about to expire, (c) no plan.
+  const lowBalance = attention.reason === "credits";
+  const expiring =
+    attention.reason === "expiry" || (onTrial && attention.level > 0);
+  if (!noPlan && !lowBalance && !expiring) return null;
   // The one action, named for what fixes it.
   const action =
     noPlan || onTrial
