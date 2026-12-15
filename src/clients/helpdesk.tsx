@@ -99,7 +99,7 @@ import {
 import { LoadingState } from "@/components/custom/loading-state";
 import { SearchInput } from "@/components/custom/search-input";
 
-import { firstMessage } from "@/lib/form-errors";
+import { extractErrorMessage } from "@/lib/form-errors";
 import {
   ACTIVE_FILTER_STYLE,
   DEFAULT_HELPDESK_QUEUE,
@@ -1944,7 +1944,7 @@ export default function HelpDesk() {
     const data = (error as { data?: { message?: unknown } } | null)?.data;
     setFieldError({
       ticketId: activeTicketId,
-      message: firstMessage(data?.message),
+      message: extractErrorMessage(data?.message),
     });
   };
   const [attachmentSelection, setAttachmentSelection] = useState<{
