@@ -195,6 +195,17 @@ export function CurrentPlanCard({
                   </Badge>
                 )}
               </div>
+              {!credits.has_quota && (
+                <p className="flex items-center gap-1.5 text-xs text-destructive">
+                  <span
+                    className="size-2 shrink-0 rounded-full bg-destructive"
+                    aria-hidden
+                  />
+                  {credits.plan
+                    ? "Balance used up, so your chat widget is offline. Add balance to turn it back on."
+                    : "Your chat widget is offline. Choose a plan to turn it back on."}
+                </p>
+              )}
             </div>
           </div>
           {canCancel && (
@@ -351,6 +362,11 @@ export function CreditsCard({
   return (
     <Card>
       <CardContent className="flex flex-1 flex-col gap-3 py-4">
+        <div className="flex items-start justify-between gap-3">
+          <Typography variant="h4" as="h3">
+            AI Balance
+          </Typography>
+        </div>
         <div>
           <div className="flex items-baseline gap-2">
             <Typography variant="h2" as="p" className="tabular-nums">
@@ -375,17 +391,6 @@ export function CreditsCard({
                 style={{ width: `${percent}%` }}
               />
             </div>
-          )}
-          {!credits.has_quota && (
-            <p className="mt-2 flex items-center gap-1.5 text-xs text-destructive">
-              <span
-                className="size-2 shrink-0 rounded-full bg-destructive"
-                aria-hidden
-              />
-              {credits.plan
-                ? "Balance used up, so your chat widget is offline. Add balance to turn it back on."
-                : "Your chat widget is offline. Choose a plan to turn it back on."}
-            </p>
           )}
         </div>
 
