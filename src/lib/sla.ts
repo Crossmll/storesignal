@@ -161,7 +161,7 @@ export function slaBreachLabel(breach: SlaBreach): string {
 
 /**
  * "Due in 5m" for the open target due soonest, or null when none is still
- * ahead of its deadline. Rounded down, and at least "1m".
+ * ahead of its deadline: the other side of `slaNearestBreach`.
  *
  * @param sla - The ticket's SLA block, if it has one.
  * @param now - The time to judge by, in epoch milliseconds.
@@ -177,14 +177,9 @@ export function slaDueLabel(
     const target = sla[key];
     if (!target.due_at || target.completed_at || target.breached_at) continue;
 
-    let left = new Date(target.due_at).getTime() - now;
-    if (left <= 0) continue;
-    // `now` can lag a tick behind: never show more than the target itself.
-    if (target.target_minutes) {
-      left = Math.min(left, target.target_minutes * 60000);
-    }
-    if (soonest === null || left < soonest) soonest = left;
+    const dueMs = new Date(target.due_at).getTime() - now;
+    if (dueMs <= 0) continue;
+    if (soonest === null || dueMs < soonest) soonest = dueMs;
   }
-  if (soonest === null) return null;
-  return `Due in ${formatMinutes(Math.max(1, Math.floor(soonest / 60000)))}`;
+  return soonest === null ? null : `Due in ${formatCountdown(soonest)}`;
 }
