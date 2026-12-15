@@ -512,7 +512,7 @@ export default function ThreadDetail({ threadId }: { threadId: string }) {
     id: number;
     nonce: number;
   } | null>(null);
-  // Phones show one tab at a time: picking an issue in AI Review opens Chat,
+  // Phones show one tab at a time: picking an issue in AI Insights opens Chat,
   // where its messages are marked.
   const [mobileTab, setMobileTab] = useState("chat");
   // Opens an issue and makes its messages glow (the glow fades on its own).
@@ -777,7 +777,7 @@ export default function ThreadDetail({ threadId }: { threadId: string }) {
         <div className="flex items-center gap-4 border-b px-5 py-5">
           {hasInsights && <ResolutionRing value={resolutionRate} />}
           <div>
-            <h2 className="text-lg font-semibold">AI Review</h2>
+            <h2 className="text-lg font-semibold">AI Insights</h2>
             {hasInsights && (
               <p className="text-sm text-muted-foreground">
                 {FetchAIInsightData?.reason_for_score ||
@@ -1166,7 +1166,7 @@ export default function ThreadDetail({ threadId }: { threadId: string }) {
               value="review"
               className="text-base data-active:after:bg-primary"
             >
-              AI Review{" "}
+              AI Insights{" "}
               {improvements.length ? (
                 <span className="rounded-full bg-red-100 px-1.5 text-xs text-red-700">
                   {improvements.length}
