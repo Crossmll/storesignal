@@ -267,7 +267,7 @@ export function PlanSummaryCard({
     );
   }
   const factLine = facts.filter(Boolean).join(" · ");
-  
+
   // Show only when: (a) balance is low, (b) plan is about to expire, (c) no plan.
   const lowBalance = attention.reason === "credits";
   const expiring =
