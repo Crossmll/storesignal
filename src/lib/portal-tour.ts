@@ -127,9 +127,7 @@ export function buildPortalTourSteps(
       title: "Set SLA policies",
       body: "SLAs set how quickly your team must reply to and resolve tickets. The Helpdesk then tracks each ticket's deadlines and flags the ones that are missed.",
       tips: ["“Add SLA Policy” sets reply and resolution targets for a tag."],
-      // The Settings menu entry; the page's button when the menu is out of
-      // sight (hidden, or behind the phone's menu button).
-      targets: ["settings-sla", "sla-add"],
+      targets: ["sla-add"],
       optional: true,
       path: "/settings/sla",
     });

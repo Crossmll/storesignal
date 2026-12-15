@@ -27,8 +27,6 @@ export type SideBarMenuItem = {
   color?: string;
   /** Only the store owner sees it (see AreaSection.ownerOnly). */
   ownerOnly?: boolean;
-  /** `data-tour` on its link (see AreaSection.tour). */
-  tour?: string;
 };
 
 export type SubSidebarMenuItem = {
@@ -278,7 +276,6 @@ function toMenuItem(section: AreaSection): SideBarMenuItem {
     icon: section.icon,
     ...(section.items?.length ? { items: section.items.map(toMenuItem) } : {}),
     ...(section.ownerOnly ? { ownerOnly: true } : {}),
-    ...(section.tour ? { tour: section.tour } : {}),
   };
 }
 

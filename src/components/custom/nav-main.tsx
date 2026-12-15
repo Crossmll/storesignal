@@ -76,7 +76,7 @@ export function SidebarMenuItemWrapper({
         )}
         asChild
       >
-        <Link href={item.url} data-tour={item.tour}>
+        <Link href={item.url}>
           {item.icon && (
             <item.icon className={cn(active ? "text-primary!" : "")} />
           )}

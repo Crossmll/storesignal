@@ -61,8 +61,6 @@ export type AreaSection = {
   items?: AreaSection[];
   /** Only the store owner sees it (billing-like pages), like Django's untagged views. */
   ownerOnly?: boolean;
-  /** `data-tour` on its sidebar link, for a portal tour step that points at it. */
-  tour?: string;
 };
 
 export type NavArea = {
@@ -206,7 +204,6 @@ export const NAV_AREAS = {
       {
         href: "/settings/sla",
         title: "SLA Policies",
-        tour: "settings-sla",
         description: "How quickly tickets with a tag should be answered.",
         pageDescription:
           "Set reply and resolution targets per tag. When a ticket has several tags, the policy with the shortest target decides its SLA.",
