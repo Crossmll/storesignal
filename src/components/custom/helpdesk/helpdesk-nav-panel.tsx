@@ -152,10 +152,7 @@ export function HelpdeskNavPanel({
       >
         <CreateTicketAction variant="panel" />
 
-        <nav
-          aria-label="Helpdesk views"
-          className="mt-4 flex flex-col gap-0.5"
-        >
+        <nav aria-label="Helpdesk views" className="mt-4 flex flex-col gap-0.5">
           {HELPDESK_VIEWS.map((view) => (
             <PanelRow
               key={view.filter}
