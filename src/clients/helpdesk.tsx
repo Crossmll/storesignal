@@ -2686,7 +2686,16 @@ export default function HelpDesk() {
   }, [dispatch, storeCode, activeTicketId]);
 
   useEffect(() => {
-    if (!FetchSupportTicketDetailsData) return;
+    // Only the open ticket's details: an answer that lands after a store
+    // switch (or after another ticket was opened) must not bring the old
+    // ticket back into the list, conversation and sidebar.
+    if (
+      !FetchSupportTicketDetailsData ||
+      FetchSupportTicketDetailsData.id !==
+        currentActiveSupportTicketIdRef.current
+    ) {
+      return;
+    }
 
     startTransition(() => {
       setActiveSupportTicket(FetchSupportTicketDetailsData);
