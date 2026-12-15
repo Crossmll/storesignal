@@ -138,7 +138,7 @@ function KpiStrip({ profile }: { profile: CustomerProfile }) {
       detail: "",
     },
     {
-      label: "Help Desk",
+      label: "Helpdesk",
       value: profile.open_tickets ? `${profile.open_tickets} Open` : "—",
       detail: replyText ?? (profile.open_tickets ? "" : "No open tickets"),
     },

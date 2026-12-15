@@ -1458,7 +1458,7 @@ function ConversationPanel({
                   ticket.channel === "web"
                     ? ticket.thread
                       ? "a chat"
-                      : "Help Desk"
+                      : "Helpdesk"
                     : channelLabel(ticket.channel);
                 return (
                   <div
