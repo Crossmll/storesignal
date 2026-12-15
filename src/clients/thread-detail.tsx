@@ -314,7 +314,6 @@ function AIInsightsSection({
               <Typography variant="small" as="h4">
                 Resolution Score
               </Typography>
-              <ScoreExplanation text={reasonForScore} />
             </div>
             {insightsLoading ? (
               <Skeleton className="h-16 w-full" />
@@ -328,6 +327,11 @@ function AIInsightsSection({
                   {rate && rate > 0 ? `${rate}%` : "N/A"}
                 </Typography>
                 <Progress value={rate} />
+                {reasonForScore && (
+                  <Typography variant="muted" className="leading-relaxed">
+                    {reasonForScore}
+                  </Typography>
+                )}
               </>
             )}
           </div>
