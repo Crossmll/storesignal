@@ -31,9 +31,9 @@ export type TestQuestionStatus = "answered" | "unanswered";
 /** A sample customer question as it stands for the selected store. */
 export type TestQuestion = {
   /** The store's own row for the question (not the shared question's id). */
-  id: number;
+  id: string;
   question: string;
-  category: { id: number; name: string; slug: string } | null;
+  category: { id: string; name: string; slug: string } | null;
   /** Null until the question has been asked. */
   status: TestQuestionStatus | null;
   /** How confident the latest answer was, 0 to 1; null when it has none. */
@@ -42,7 +42,7 @@ export type TestQuestion = {
 };
 
 type ApiTestQuestion = {
-  id: number;
+  id: string;
   question: string;
   category: TestQuestion["category"];
   status: TestQuestionStatus | null;
@@ -145,7 +145,7 @@ export type UnansweredWorkflow = {
 
 /** A customer question the AI couldn't answer. */
 export type UnansweredQuestion = {
-  id: number;
+  id: string;
   question: string;
   /** Code of the workflow that couldn't answer it. */
   workflow: string | null;
@@ -156,7 +156,7 @@ export type UnansweredQuestion = {
 };
 
 type ApiUnansweredQuestion = {
-  id: number;
+  id: string;
   question: string;
   workflow: string | null;
   thread_id: string;
@@ -178,7 +178,7 @@ export type TestMessage = {
   /** AI messages only: the knowledge the answer was based on. */
   citations: {
     /** The knowledge item the passage came from. */
-    id: number | null;
+    id: string | null;
     title: string | null;
     url: string | null;
   }[];
@@ -197,7 +197,7 @@ export type TestMessage = {
    * to rate it with. Null when the question was typed, not one of the test
    * questions.
    */
-  testQuestionId: number | null;
+  testQuestionId: string | null;
   /**
    * AI messages only: whether the knowledge answered the question. The AI's
    * own view to begin with, then the user's mark. Null on the user's own
@@ -218,7 +218,7 @@ type ApiTestAnswer = {
   products: ProductData[];
   comparison_block?: ProductComparisonBlock[];
   confidence: number | null;
-  test_question_id: number | null;
+  test_question_id: string | null;
   /** The AI's own view; null when the question was blocked. */
   answered: boolean | null;
   blocked: boolean;
@@ -628,7 +628,7 @@ export const SetTestAnswerStatus = createAsyncThunk(
       /** The chat message the mark is shown on. */
       messageId: string;
       /** The store's test question row; null for a question that was typed. */
-      testQuestionId: number | null;
+      testQuestionId: string | null;
       status: TestQuestionStatus;
       /** The status before this one, to go back to if saving fails. */
       previous: TestQuestionStatus | null;
@@ -670,7 +670,7 @@ function setAnswerStatus(
       FetchTestQuestionsData: TestQuestionList | null;
     };
   },
-  target: { messageId: string; testQuestionId: number | null },
+  target: { messageId: string; testQuestionId: string | null },
   status: TestQuestionStatus | null,
 ) {
   const message = state.TestChatState.TestChatItems.find(

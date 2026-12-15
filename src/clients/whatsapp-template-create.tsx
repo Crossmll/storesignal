@@ -299,7 +299,7 @@ export default function WhatsAppTemplateCreate({
       fetchLocalWhatsAppTemplate({
         storeCode,
         accountId: String(account.id),
-        templateId: Number(templateId),
+        templateId: templateId,
       }),
     )
       .unwrap()
@@ -591,7 +591,7 @@ export default function WhatsAppTemplateCreate({
           updateWhatsAppTemplate({
             storeCode,
             accountId: String(account.id),
-            templateId: Number(templateId),
+            templateId: templateId,
             payload: { ...formPayload, ...mediaFields },
           }),
         ).unwrap();

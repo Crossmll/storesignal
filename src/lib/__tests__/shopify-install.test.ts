@@ -44,7 +44,7 @@ describe("remembered launch", () => {
   const launchSignedSecondsAgo = (seconds: number) =>
     `shop=a.myshopify.com&timestamp=${Math.floor(Date.now() / 1000) - seconds}&hmac=h`;
 
-  const kept = (seconds: number, userId: number | null = 7) => ({
+  const kept = (seconds: number, userId: string | null = "7") => ({
     search: launchSignedSecondsAgo(seconds),
     startedHere: false,
     fromSettings: true,
@@ -54,22 +54,22 @@ describe("remembered launch", () => {
   it("hands a fresh launch out once, as it was kept", () => {
     const launch = kept(30);
     rememberLaunch(launch);
-    expect(takeRememberedLaunch(7)).toEqual(launch);
-    expect(takeRememberedLaunch(7)).toBeNull();
+    expect(takeRememberedLaunch("7")).toEqual(launch);
+    expect(takeRememberedLaunch("7")).toBeNull();
   });
 
   it("never hands it to another user", () => {
     rememberLaunch(kept(30));
-    expect(takeRememberedLaunch(8)).toBeNull();
+    expect(takeRememberedLaunch("8")).toBeNull();
     // Dropped, not kept for later.
-    expect(takeRememberedLaunch(7)).toBeNull();
+    expect(takeRememberedLaunch("7")).toBeNull();
     rememberLaunch(kept(30, null));
     expect(takeRememberedLaunch(null)).toBeNull();
   });
 
   it("drops a launch Shopify's signature no longer covers", () => {
     rememberLaunch(kept(3600));
-    expect(takeRememberedLaunch(7)).toBeNull();
+    expect(takeRememberedLaunch("7")).toBeNull();
   });
 
   it("drops what isn't a kept launch", () => {
@@ -78,6 +78,6 @@ describe("remembered launch", () => {
       SHOPIFY_PENDING_LAUNCH_KEY,
       "shop=a.myshopify.com&timestamp=1&hmac=h",
     );
-    expect(takeRememberedLaunch(7)).toBeNull();
+    expect(takeRememberedLaunch("7")).toBeNull();
   });
 });

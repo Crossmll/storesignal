@@ -67,8 +67,8 @@ export function KnowledgeCategoryPicker({
   invalid = false,
 }: {
   options: KnowledgeCategoryOption[];
-  value: number[];
-  onChange: (next: number[]) => void;
+  value: string[];
+  onChange: (next: string[]) => void;
   isLoading?: boolean;
   disabled?: boolean;
   placeholder?: string;
@@ -79,9 +79,7 @@ export function KnowledgeCategoryPicker({
   // can't be given to anything else.
   const offered = useMemo(
     () =>
-      options.filter(
-        (option) => option.isActive || value.includes(Number(option.id)),
-      ),
+      options.filter((option) => option.isActive || value.includes(option.id)),
     [options, value],
   );
 
@@ -91,8 +89,8 @@ export function KnowledgeCategoryPicker({
         value: option.id,
         label: option.name,
       }))}
-      value={value.map(String)}
-      onChange={(next) => onChange(next.map(Number))}
+      value={value}
+      onChange={onChange}
       placeholder={placeholder}
       emptyMessage="No categories found."
       isLoading={isLoading}

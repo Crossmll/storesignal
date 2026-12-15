@@ -42,7 +42,7 @@ export type FaqRow = {
   answer: string;
   /** The categories this question alone is filed under; none means it takes
    * the screen's default ones. */
-  categories: number[];
+  categories: string[];
   /** A category name an imported file gave that doesn't exist. The question
    * can't be added until another category is picked. */
   unknownCategory: string | null;
@@ -327,7 +327,7 @@ export function repeatedQuestionOf(rows: FaqRow[]): (number | undefined)[] {
 function rowProblems(
   row: FaqRow,
   serverError: Record<string, unknown> | null,
-  defaultCategories: number[],
+  defaultCategories: string[],
   sameAs: number | undefined,
 ) {
   return {
@@ -389,7 +389,7 @@ export function FaqTable({
   categoryOptions: KnowledgeCategoryOption[];
   categoriesLoading: boolean;
   /** The screen's default categories, which a row without its own takes. */
-  defaultCategories: number[];
+  defaultCategories: string[];
   serverErrors: RowErrors;
   /** After an add was tried, so every problem shows and the first one is
    * scrolled to. */
