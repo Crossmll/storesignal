@@ -117,7 +117,7 @@ export const NAV_AREAS = {
 
   helpdesk: {
     href: "/helpdesk",
-    title: "Help Desk",
+    title: "Helpdesk",
     description: "Customer tickets, grouped by what needs doing next.",
     icon: IconHeadset,
     action: CreateTicketAction,
@@ -195,7 +195,7 @@ export const NAV_AREAS = {
       },
       {
         href: "/settings/tags",
-        title: "Help Desk Tags",
+        title: "Helpdesk Tags",
         description: "The labels used to sort tickets.",
         pageDescription:
           "Label support tickets so they can be grouped, filtered and found quickly.",

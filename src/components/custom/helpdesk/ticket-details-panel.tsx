@@ -993,7 +993,7 @@ function TicketTab(props: TicketDetailsProps) {
     ticket.created_by?.name ||
     ticket.created_by?.email ||
     (ticket.created_by_type === "ai"
-      ? "AI"
+      ? "AI Agent"
       : ticket.created_by_type
         ? capitalizeText(ticket.created_by_type)
         : null);
@@ -1007,7 +1007,7 @@ function TicketTab(props: TicketDetailsProps) {
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className={cn(valueClass, status.text, phone && "font-medium")}
+            className={cn(valueClass, phone && "font-medium")}
           >
             {status.label}
             {ticket.status === "reopen" && (ticket.reopen_count ?? 0) > 0
@@ -1126,11 +1126,7 @@ function TicketTab(props: TicketDetailsProps) {
     <FieldRow label="Sentiment" className={insetRow}>
       <DropdownMenu>
         <DropdownMenuTrigger asChild disabled={isClosed}>
-          <button
-            type="button"
-            className={cn(valueClass, SENTIMENT_META[sentiment].text)}
-            disabled={isClosed}
-          >
+          <button type="button" className={valueClass} disabled={isClosed}>
             {capitalizeText(sentiment)}
             <MenuChevron hidden={isClosed} />
           </button>

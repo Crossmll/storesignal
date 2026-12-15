@@ -37,16 +37,7 @@ const noopSubscribe = () => () => {};
 // 2026-12-10): the dashboard, threads, Catalog (customers and orders), the
 // stores list, company info, staff (no new staff), AI usage, plans and
 // payment history. Django refuses the rest.
-const OPEN_WHILE_PAUSED = [
-  "/",
-  "/threads",
-  "/crm",
-  "/settings/store",
-  "/settings/general",
-  "/settings/staff-management",
-  "/settings/ai-usage",
-  "/settings/billing",
-];
+const OPEN_WHILE_PAUSED = ["/", "/settings/general", "/settings/billing"];
 
 function StoreLoading() {
   return (
