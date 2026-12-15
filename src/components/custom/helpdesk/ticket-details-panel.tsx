@@ -993,7 +993,7 @@ function TicketTab(props: TicketDetailsProps) {
     ticket.created_by?.name ||
     ticket.created_by?.email ||
     (ticket.created_by_type === "ai"
-      ? "AI"
+      ? "AI Agent"
       : ticket.created_by_type
         ? capitalizeText(ticket.created_by_type)
         : null);
