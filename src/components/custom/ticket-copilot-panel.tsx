@@ -293,7 +293,6 @@ function AnswerCard({
   // A summary's only source is the ticket itself, so it shows its basis alone.
   const isSummary = message.action === "summary";
   const detailsLabel = isSummary ? "Basis" : "Sources & Basis";
-  const hasDetails = !isSummary || Boolean(message.metadata.basis);
 
   return (
     <div className="overflow-hidden rounded-xl border bg-card text-sm">
@@ -307,30 +306,28 @@ function AnswerCard({
         )}
       </div>
 
-      {showDetails && hasDetails ? <AnswerDetails message={message} /> : null}
+      {showDetails ? <AnswerDetails message={message} /> : null}
 
       <FeedbackRow
         message={message}
         onRate={onRate}
         leading={
-          !hasDetails ? null : (
-            <Button
-              type="button"
-              size="xs"
-              variant="ghost"
-              aria-expanded={showDetails}
-              onClick={() => setShowDetails((open) => !open)}
-              className="-ml-1.5 text-muted-foreground"
-            >
-              {showDetails ? `Hide ${detailsLabel}` : `View ${detailsLabel}`}
-              <IconChevronDown
-                className={cn(
-                  "size-3.5 transition-transform",
-                  showDetails && "rotate-180",
-                )}
-              />
-            </Button>
-          )
+          <Button
+            type="button"
+            size="xs"
+            variant="ghost"
+            aria-expanded={showDetails}
+            onClick={() => setShowDetails((open) => !open)}
+            className="-ml-1.5 text-muted-foreground"
+          >
+            {showDetails ? `Hide ${detailsLabel}` : `View ${detailsLabel}`}
+            <IconChevronDown
+              className={cn(
+                "size-3.5 transition-transform",
+                showDetails && "rotate-180",
+              )}
+            />
+          </Button>
         }
       />
     </div>
