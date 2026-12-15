@@ -99,6 +99,7 @@ import {
 import { LoadingState } from "@/components/custom/loading-state";
 import { SearchInput } from "@/components/custom/search-input";
 
+import { firstMessage } from "@/lib/form-errors";
 import {
   ACTIVE_FILTER_STYLE,
   DEFAULT_HELPDESK_QUEUE,
@@ -1035,6 +1036,7 @@ function ConversationPanel({
   staff,
   currentUser,
   reply,
+  replyError,
   attachments,
   onAttachmentsChange,
   isSending,
@@ -1060,6 +1062,7 @@ function ConversationPanel({
   staff: StaffMember[];
   currentUser: { name?: string | null; email?: string | null };
   reply: string;
+  replyError?: string | null;
   attachments: File[];
   onAttachmentsChange: (files: File[]) => void;
   isSending: boolean;
@@ -1759,6 +1762,16 @@ function ConversationPanel({
               </div>
             </div>
           </div>
+          {replyError ? (
+            <Typography
+              variant="caption"
+              as="p"
+              role="alert"
+              className="mt-1.5 px-1 text-destructive"
+            >
+              {replyError}
+            </Typography>
+          ) : null}
         </div>
       )}
     </main>
@@ -1918,6 +1931,21 @@ export default function HelpDesk() {
   } | null>(null);
 
   const [reply, setReply] = useState("");
+  const [fieldError, setFieldError] = useState<{
+    ticketId: number | null;
+    message: string | null;
+  } | null>(null);
+  const replyError =
+    fieldError?.ticketId === activeTicketId ? fieldError.message : null;
+
+  /** Keeps the server's error for `message`, to show below the reply box. */
+  const showReplyError = (error: unknown) => {
+    const data = (error as { data?: { message?: unknown } } | null)?.data;
+    setFieldError({
+      ticketId: activeTicketId,
+      message: firstMessage(data?.message),
+    });
+  };
   const [attachmentSelection, setAttachmentSelection] = useState<{
     ticketId: number | null;
     files: File[];
@@ -3125,6 +3153,8 @@ export default function HelpDesk() {
       return;
     }
 
+    setFieldError(null);
+
     try {
       const payload = {
         message: trimmedReply,
@@ -3149,8 +3179,8 @@ export default function HelpDesk() {
       toast.success("Draft saved", {
         description: "Your reply has been saved as a draft.",
       });
-    } catch {
-      //
+    } catch (error) {
+      showReplyError(error);
     }
   };
 
@@ -3196,6 +3226,7 @@ export default function HelpDesk() {
       created_at: new Date().toISOString(),
     };
     setSupportTicketMessages((current) => [...current, optimisticMessage]);
+    setFieldError(null);
     setReply("");
     setAttachmentSelection({ ticketId: null, files: [] });
 
@@ -3267,8 +3298,9 @@ export default function HelpDesk() {
         dispatch(refreshFilterCounts());
         loadActivity(ticketId);
       }
-    } catch {
+    } catch (error) {
       if (currentActiveSupportTicketIdRef.current !== ticketId) return;
+      showReplyError(error);
       setSupportTicketMessages((current) =>
         current.filter((message) => message.id !== tempId),
       );
@@ -3810,12 +3842,16 @@ export default function HelpDesk() {
               email: session?.user?.email,
             }}
             reply={reply}
+            replyError={replyError}
             attachments={attachments}
             onAttachmentsChange={(files) =>
               setAttachmentSelection({ ticketId: activeTicketId, files })
             }
             isSending={SupportTicketMessageSendIsLoading}
-            onReplyChange={setReply}
+            onReplyChange={(value) => {
+              setReply(value);
+              setFieldError(null);
+            }}
             onSend={handleSend}
             onSaveDraft={handleSaveDraft}
             isClosed={ticketIsClosed}
