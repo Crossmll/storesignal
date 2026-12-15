@@ -470,7 +470,7 @@ export default function PaymentHistoryClient({
             onChange={(event) => setSearchInput(event.target.value)}
             placeholder="Search payment ID or invoice no."
             aria-label="Search payments"
-            className={cn("h-8 pl-9", searchInput && ACTIVE_FILTER_STYLE)}
+            className="h-8 pl-9"
           />
           {searchInput ? (
             <button
