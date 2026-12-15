@@ -290,6 +290,10 @@ function AnswerCard({
   onInsertDraft: (text: string) => void;
 }) {
   const [showDetails, setShowDetails] = useState(false);
+  // A summary's only source is the ticket itself, so it shows its basis alone.
+  const isSummary = message.action === "summary";
+  const detailsLabel = isSummary ? "Basis" : "Sources & Basis";
+  const hasDetails = !isSummary || Boolean(message.metadata.basis);
 
   return (
     <div className="overflow-hidden rounded-xl border bg-card text-sm">
@@ -303,28 +307,30 @@ function AnswerCard({
         )}
       </div>
 
-      {showDetails ? <AnswerDetails message={message} /> : null}
+      {showDetails && hasDetails ? <AnswerDetails message={message} /> : null}
 
       <FeedbackRow
         message={message}
         onRate={onRate}
         leading={
-          <Button
-            type="button"
-            size="xs"
-            variant="ghost"
-            aria-expanded={showDetails}
-            onClick={() => setShowDetails((open) => !open)}
-            className="-ml-1.5 text-muted-foreground"
-          >
-            {showDetails ? "Hide Sources & Basis" : "View Sources & Basis"}
-            <IconChevronDown
-              className={cn(
-                "size-3.5 transition-transform",
-                showDetails && "rotate-180",
-              )}
-            />
-          </Button>
+          !hasDetails ? null : (
+            <Button
+              type="button"
+              size="xs"
+              variant="ghost"
+              aria-expanded={showDetails}
+              onClick={() => setShowDetails((open) => !open)}
+              className="-ml-1.5 text-muted-foreground"
+            >
+              {showDetails ? `Hide ${detailsLabel}` : `View ${detailsLabel}`}
+              <IconChevronDown
+                className={cn(
+                  "size-3.5 transition-transform",
+                  showDetails && "rotate-180",
+                )}
+              />
+            </Button>
+          )
         }
       />
     </div>
@@ -392,8 +398,10 @@ function SummaryBody({ message }: { message: CopilotMessage }) {
 
 /** What an answer was built from and why. Hidden until the agent asks. */
 function AnswerDetails({ message }: { message: CopilotMessage }) {
-  const { sources, basis, citations, similar_tickets, credit } =
-    message.metadata;
+  const { basis, citations, similar_tickets } = message.metadata;
+  // None for a summary: it is built from the ticket alone.
+  const sources =
+    message.action === "summary" ? undefined : message.metadata.sources;
 
   return (
     <div className="flex flex-col gap-2.5 border-t bg-muted/30 px-3 py-2.5 text-xs">
@@ -476,9 +484,6 @@ function AnswerDetails({ message }: { message: CopilotMessage }) {
           ))}
         </div>
       ) : null}
-      <p className="text-muted-foreground">
-        {credit ? "Charged from your balance" : "Not charged"}
-      </p>
     </div>
   );
 }
