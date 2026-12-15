@@ -3108,8 +3108,8 @@ export default function HelpDesk() {
         (member) => member.id === staffId,
       );
       // An agent taking a ticket has no staff list; they are the assignee.
-      const me = session?.user;
-      const tookIt = staffId !== null && staffId === me?.user_id;
+      const currentUser = session?.user;
+      const tookIt = staffId !== null && staffId === currentUser?.user_id;
 
       applyTicketRowUpdate(ticketId, {
         internal_assignee: assignedStaff
@@ -3121,8 +3121,8 @@ export default function HelpDesk() {
           : tookIt
             ? {
                 id: staffId,
-                name: me?.name ?? me?.email ?? "",
-                email: me?.email ?? "",
+                name: currentUser?.name ?? currentUser?.email ?? "",
+                email: currentUser?.email ?? "",
               }
             : null,
       });
@@ -3279,6 +3279,25 @@ export default function HelpDesk() {
       });
 
       toast.success(mode === "note" ? "Internal note added" : "Reply sent");
+
+      // The server assigns an unassigned ticket to the agent who replies.
+      const currentUser = session?.user;
+      if (
+        mode !== "note" &&
+        currentUser?.user_id &&
+        activeSupportTicket?.id === ticketId &&
+        !activeSupportTicket.internal_assignee
+      ) {
+        applyTicketRowUpdate(ticketId, {
+          internal_assignee: {
+            id: currentUser?.user_id,
+            name: currentUser?.name ?? currentUser?.email ?? "",
+            email: currentUser?.email ?? "",
+          },
+        });
+        dispatch(refreshFilterCounts());
+        loadActivity(ticketId);
+      }
     } catch (error) {
       if (currentActiveSupportTicketIdRef.current !== ticketId) return;
       showReplyError(error);
