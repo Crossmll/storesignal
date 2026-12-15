@@ -42,6 +42,7 @@ import {
 } from "@/components/custom/customer-header";
 import { TagsCell } from "@/components/custom/threads-columns";
 import { InfoIcon } from "@/components/custom/info-icon";
+import { ScoreExplanation } from "@/components/custom/score-explanation";
 import { CreditLabel } from "@/components/custom/credit-label";
 import { closedByLabel, closeReasonLabel } from "@/lib/thread-options";
 import { LinkCustomerDialog } from "@/components/custom/link-customer-dialog";
@@ -313,6 +314,7 @@ function AIInsightsSection({
               <Typography variant="small" as="h4">
                 Resolution Score
               </Typography>
+              <ScoreExplanation text={reasonForScore} />
             </div>
             {insightsLoading ? (
               <Skeleton className="h-16 w-full" />
@@ -326,11 +328,6 @@ function AIInsightsSection({
                   {rate && rate > 0 ? `${rate}%` : "N/A"}
                 </Typography>
                 <Progress value={rate} />
-                {reasonForScore && (
-                  <Typography variant="muted" className="leading-relaxed">
-                    {reasonForScore}
-                  </Typography>
-                )}
               </>
             )}
           </div>
@@ -777,11 +774,15 @@ export default function ThreadDetail({ threadId }: { threadId: string }) {
         <div className="flex items-center gap-4 border-b px-5 py-5">
           {hasInsights && <ResolutionRing value={resolutionRate} />}
           <div>
-            <h2 className="text-lg font-semibold">AI Review</h2>
+            <div className="flex items-center gap-1.5">
+              <h2 className="text-lg font-semibold">AI Review</h2>
+              {hasInsights && (
+                <ScoreExplanation text={FetchAIInsightData?.reason_for_score} />
+              )}
+            </div>
             {hasInsights && (
               <p className="text-sm text-muted-foreground">
-                {FetchAIInsightData?.reason_for_score ||
-                  "Conversation quality and resolution analysis."}
+                Conversation quality and resolution analysis.
               </p>
             )}
           </div>
