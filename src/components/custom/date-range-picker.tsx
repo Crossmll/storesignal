@@ -219,7 +219,7 @@ export function DateRangePicker({
             className,
           )}
         >
-          <IconCalendar />
+          <IconCalendar className="stroke-[1.5]" />
           {label}
         </Button>
       </PopoverTrigger>
