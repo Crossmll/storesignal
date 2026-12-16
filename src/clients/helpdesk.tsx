@@ -442,6 +442,15 @@ const statusFilterOptions = [
   { key: "closed", label: "Closed" },
 ] as const;
 
+// The "All" tab lists tickets of every status.
+const ALL_STATUSES: SupportTicketStatus[] = [
+  "open",
+  "reopen",
+  "snoozed",
+  "resolved",
+  "closed",
+];
+
 const DEFAULT_SORT_ORDER: SupportTicketOrdering = "last_updated";
 
 const SORT_OPTIONS: { key: SupportTicketOrdering; label: string }[] = [
@@ -557,6 +566,7 @@ function TicketListPanel({
   activeFilter,
   filterCounts,
   onQueueChange,
+  showAll,
   sortOrder,
   onSortChange,
   onSelectTicket,
@@ -587,7 +597,9 @@ function TicketListPanel({
   /** The left panel's view (`?filter=`), which names the list. */
   activeFilter: string;
   filterCounts: SupportTicketFilterCounts | null;
-  onQueueChange: (queue: SupportTicketStatus) => void;
+  onQueueChange: (queue: SupportTicketStatus | "all") => void;
+  /** The "All" tab is selected. */
+  showAll: boolean;
   sortOrder: SupportTicketOrdering;
   onSortChange: (order: SupportTicketOrdering) => void;
   onSelectTicket: (ticketId: number) => void;
@@ -612,13 +624,24 @@ function TicketListPanel({
   const isPhone = useIsMobile();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const title = helpdeskViewLabel(activeFilter, filterCounts);
-  // Open and Reopen always, plus a tab for the status picked in the filter.
+  // Open and Reopen always, plus a tab for the status picked in the filter,
+  // and "All" for every status.
   const tabs = [
     ...queues,
     ...statusFilterOptions.filter((option) =>
       pickedStatuses.includes(option.key),
     ),
+    { key: "all", label: "All" } as const,
   ];
+  const tabActive = (key: (typeof tabs)[number]["key"]) =>
+    key === "all" ? showAll : !showAll && listStatuses.includes(key);
+  const tabCount = (key: (typeof tabs)[number]["key"]) =>
+    key === "all"
+      ? ALL_STATUSES.reduce(
+          (total, status) => total + (supportTicketStatusCount?.[status] ?? 0),
+          0,
+        )
+      : (supportTicketStatusCount?.[key] ?? 0);
   // The view's total, the same number as in the sidebar.
   const count = viewCount(
     activeFilter,
@@ -911,7 +934,7 @@ function TicketListPanel({
       <div className="shrink-0 px-4 pb-3">
         <div className="hidden gap-0.5 rounded-lg bg-muted p-1 md:flex">
           {tabs.map((queue) => {
-            const active = listStatuses.includes(queue.key);
+            const active = tabActive(queue.key);
             return (
               <button
                 key={queue.key}
@@ -928,7 +951,7 @@ function TicketListPanel({
               >
                 {queue.label}
                 <span className={cn(active ? "text-primary" : undefined)}>
-                  {supportTicketStatusCount?.[queue.key] ?? 0}
+                  {tabCount(queue.key)}
                 </span>
               </button>
             );
@@ -936,7 +959,7 @@ function TicketListPanel({
         </div>
         <div className="flex gap-1.5 md:hidden">
           {tabs.map((queue) => {
-            const active = listStatuses.includes(queue.key);
+            const active = tabActive(queue.key);
             return (
               <button
                 key={queue.key}
@@ -950,7 +973,7 @@ function TicketListPanel({
                     : "bg-background text-foreground",
                 )}
               >
-                {queue.label} {supportTicketStatusCount?.[queue.key] ?? 0}
+                {queue.label} {tabCount(queue.key)}
               </button>
             );
           })}
@@ -1856,8 +1879,12 @@ export default function HelpDesk() {
   const activeQueue = useAppSelector(
     (state) => state.GetSupportTicketsReducer.HelpdeskQueue,
   );
-  const setActiveQueue = (queue: SupportTicketStatus) =>
+  // The "All" tab is local: it is not a status, so it is not in the store.
+  const [showAll, setShowAll] = useState(false);
+  const setActiveQueue = (queue: SupportTicketStatus) => {
+    setShowAll(false);
     dispatch(setHelpdeskQueue(queue));
+  };
   // Back on "Open" next time, as it was when the tab was local to the screen.
   useEffect(
     () => () => {
@@ -2004,10 +2031,12 @@ export default function HelpDesk() {
   // the one added by the filter.
   const listStatuses = useMemo<SupportTicketStatus[]>(
     () =>
-      appliedFilters.statuses.some((status) => status === activeQueue)
-        ? appliedFilters.statuses
-        : [activeQueue],
-    [appliedFilters.statuses, activeQueue],
+      showAll
+        ? ALL_STATUSES
+        : appliedFilters.statuses.some((status) => status === activeQueue)
+          ? appliedFilters.statuses
+          : [activeQueue],
+    [showAll, appliedFilters.statuses, activeQueue],
   );
   // On a reload or shared link with `?status=`, open that status's tab.
   useEffect(() => {
@@ -2824,10 +2853,11 @@ export default function HelpDesk() {
     setAttachmentSelection({ ticketId: null, files: [] });
   };
 
-  const handleQueueChange = (queue: SupportTicketStatus) => {
+  const handleQueueChange = (queue: SupportTicketStatus | "all") => {
     // Switching tabs keeps the filter: its tab stays until the filter is
     // cleared.
-    setActiveQueue(queue);
+    if (queue === "all") setShowAll(true);
+    else setActiveQueue(queue);
     setPage(1);
     setActiveTicketId(null);
     setPortraitView("list");
@@ -3741,6 +3771,7 @@ export default function HelpDesk() {
           activeFilter={activeFilter}
           filterCounts={FetchSupportTicketFilterCountsData}
           onQueueChange={handleQueueChange}
+          showAll={showAll}
           sortOrder={sortOrder}
           onSortChange={handleSortChange}
           onSelectTicket={handleSelectTicket}
