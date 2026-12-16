@@ -699,7 +699,12 @@ export default function ThreadDetail({ threadId }: { threadId: string }) {
   const feedbackComment = feedback?.feedback_message?.trim();
   const improvements = FetchAIInsightData?.underperforming_cases ?? [];
   const successes = FetchAIInsightData?.overperforming_cases ?? [];
-  const actions = FetchAIInsightData?.next_actionable_items ?? [];
+  // The AI insights prompt makes every item start with "User:" (shopper) or
+  // "Support Team:". Show only the team's, without the now-redundant label.
+  const teamLabel = "Support Team:";
+  const actions = (FetchAIInsightData?.next_actionable_items ?? [])
+    .filter((action) => action.startsWith(teamLabel))
+    .map((action) => action.slice(teamLabel.length).trim());
   // The endpoint answers `{}` until the insights are generated.
   const hasInsights = Object.keys(FetchAIInsightData ?? {}).length > 0;
   const selectedIndex = resolutions.findIndex(
@@ -883,27 +888,35 @@ export default function ThreadDetail({ threadId }: { threadId: string }) {
         selectedId={selectedResolution?.id ?? null}
         onSelect={(id) => selectResolution(id, true)}
       />
-      {actions.length > 0 && (
+      {hasInsights && (
         <ThreadCard
           title={
             <div className="flex items-center justify-between">
               <span>Suggested Actions</span>
-              <span className="text-sm font-normal text-muted-foreground">
-                {actions.length} Actions
-              </span>
+              {actions.length > 0 && (
+                <span className="text-sm font-normal text-muted-foreground">
+                  {actions.length} {actions.length === 1 ? "Action" : "Actions"}
+                </span>
+              )}
             </div>
           }
         >
-          <div>
-            {actions.map((action, index) => (
-              <div
-                key={index}
-                className="border-b p-5 text-sm font-semibold last:border-b-0"
-              >
-                {action}
-              </div>
-            ))}
-          </div>
+          {actions.length > 0 ? (
+            <div>
+              {actions.map((action, index) => (
+                <div
+                  key={index}
+                  className="border-b px-5 py-5 text-sm leading-5 text-muted-foreground last:border-b-0"
+                >
+                  {action}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="px-5 py-5 text-sm text-muted-foreground">
+              No actions for your team on this conversation.
+            </p>
+          )}
         </ThreadCard>
       )}
     </div>
