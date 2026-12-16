@@ -1,9 +1,13 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { eachDayOfInterval, format, parseISO } from "date-fns";
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
   IconChevronRight,
   IconCreditCard,
+  IconExternalLink,
   IconEye,
   IconMessageChatbot,
   IconPhoto,
@@ -17,25 +21,53 @@ import {
 
 import {
   Panel,
+  PanelSwitch,
   Row,
   TonePill,
   activityTime,
 } from "@/components/custom/crm/detail-panels";
+import {
+  DEFAULT_DASHBOARD_FILTERS,
+  DashboardRangeFilter,
+  RANGE_OPTIONS,
+  resolveDashboardRange,
+  type DashboardFilterState,
+} from "@/components/custom/dashboard-filters";
 import { LoadingState } from "@/components/custom/loading-state";
 import { Button } from "@/components/ui/button";
+import {
+  ChartContainer,
+  ChartTooltip,
+  type ChartConfig,
+} from "@/components/ui/chart";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
 import { Spinner } from "@/components/ui/spinner";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import {
   capitalizeText,
   custructTimeInHumanReadableFormat,
+  endOfDay,
   formatDateTime,
   formatPrice,
   getThreadHref,
+  startOfDay,
 } from "@/lib/helpers";
+import type { BadgeTone } from "@/lib/badge-tones";
 import { cn } from "@/lib/utils";
 import {
   FetchShopperJourney,
@@ -133,9 +165,20 @@ function languageName(code: string) {
 }
 
 /** A product's picture, or a placeholder when it has none. */
-export function ProductThumb({ image }: { image?: string | null }) {
+export function ProductThumb({
+  image,
+  className,
+}: {
+  image?: string | null;
+  className?: string;
+}) {
   return (
-    <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted text-muted-foreground">
+    <span
+      className={cn(
+        "flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted text-muted-foreground",
+        className,
+      )}
+    >
       {image ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={image} alt="" className="size-full object-cover" />
@@ -161,16 +204,21 @@ export function ReturningBadge({
   );
 }
 
-const CART_ACTIONS: Record<string, string> = {
-  add: "Added To Cart",
-  remove: "Removed From Cart",
-  update: "Changed Cart",
+const CART_ACTIONS: Record<string, { label: string; tone: BadgeTone }> = {
+  add: { label: "Added To Cart", tone: "success" },
+  remove: { label: "Removed From Cart", tone: "danger" },
+  update: { label: "Changed Cart", tone: "neutral" },
 };
 
 /** What one event says; null for a type this screen doesn't know yet. */
-function eventText(
-  event: JourneyEvent,
-): { icon: Icon; title: string; detail: string; href?: string } | null {
+function eventText(event: JourneyEvent): {
+  icon: Icon;
+  title: string;
+  detail: string;
+  href?: string;
+  /** A short coloured label, e.g. what happened to the cart. */
+  tag?: { label: string; tone: BadgeTone };
+} | null {
   switch (event.type) {
     case "page_view":
       return {
@@ -197,9 +245,12 @@ function eventText(
     case "cart_change":
       return {
         icon: IconShoppingCart,
-        title: CART_ACTIONS[event.action] ?? capitalizeText(event.action),
+        title: productName(event.product),
+        tag: CART_ACTIONS[event.action] ?? {
+          label: capitalizeText(event.action),
+          tone: "neutral",
+        },
         detail: [
-          productName(event.product),
           event.variant?.name,
           `Qty ${event.quantity}`,
           formatPrice(event.unit_price, event.currency),
@@ -251,13 +302,14 @@ function JourneyEventItem({ event }: { event: JourneyEvent }) {
   const text = eventText(event);
   if (!text) return null;
   const Icon = text.icon;
+  const product = eventProduct(event);
   const productView =
     event.type === "page_view" && event.page_type === "product" ? event : null;
 
   const body = (
     <>
-      {productView ? (
-        <ProductThumb image={productView.product?.image} />
+      {product !== undefined ? (
+        <ProductThumb image={product?.image} />
       ) : (
         <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
           <Icon className="size-3.5" />
@@ -270,12 +322,15 @@ function JourneyEventItem({ event }: { event: JourneyEvent }) {
             {text.detail}
           </span>
         ) : null}
-        {productView?.variants.length || productView?.hesitated ? (
+        {text.tag || productView?.variants.length || productView?.hesitated ? (
           <span className="mt-1 flex flex-wrap gap-1">
-            {productView.hesitated ? (
+            {text.tag ? (
+              <TonePill tone={text.tag.tone}>{text.tag.label}</TonePill>
+            ) : null}
+            {productView?.hesitated ? (
               <TonePill tone="warning">Hesitated</TonePill>
             ) : null}
-            {productView.variants.map((variant, index) => (
+            {productView?.variants.map((variant, index) => (
               <TonePill key={`${variant.external_id}-${index}`} tone="neutral">
                 {variant.name} · {formatEngaged(variant.engaged_ms)}
               </TonePill>
@@ -339,7 +394,472 @@ function VisitItem({ visit }: { visit: JourneyVisit }) {
   );
 }
 
-/** The shopper's visits, newest first, each opening to what they did. */
+/** Every tracked event type as a row under the chart, in shopping order. */
+const EVENT_ROWS: { type: JourneyEvent["type"]; label: string; icon: Icon }[] =
+  [
+    { type: "page_view", label: "Page Views", icon: IconEye },
+    { type: "search", label: "Searches", icon: IconSearch },
+    { type: "suggestion", label: "Pop-Ups", icon: IconSpeakerphone },
+    { type: "chat", label: "Chats", icon: IconMessageChatbot },
+    { type: "cart_change", label: "Cart", icon: IconShoppingCart },
+    { type: "checkout_step", label: "Checkout", icon: IconCreditCard },
+    { type: "order", label: "Orders", icon: IconShoppingBag },
+  ];
+
+type EventFilter = JourneyEvent["type"] | "all";
+
+// The chart's y-axis width; event row labels use the same width so each
+// event icon sits right under its day on the line.
+const CHART_AXIS_WIDTH = 88;
+const CHART_RIGHT_MARGIN = 16;
+// The journey's periods: no "Today", a one-day chart says little.
+const JOURNEY_RANGE_OPTIONS = RANGE_OPTIONS.filter(
+  (option) => option.value !== "today",
+);
+// Past this many days the icons get smaller and drop their count bubble,
+// so neighbouring days don't overlap; the hover card still has the count.
+const COMPACT_CHART_DAYS = 14;
+// Events shown when hovering an event icon; a click shows them all.
+const HOVER_PREVIEW_COUNT = 3;
+// ponytail: the chart reads one page; a range with more visits than this
+// charts only the newest, until "Load More".
+const JOURNEY_RANGE_PAGE_SIZE = 100;
+
+type DayPoint = {
+  day: string;
+  label: string;
+  minutes: number;
+  visits: number;
+  events: JourneyEvent[];
+};
+
+const engagementConfig = {
+  minutes: { label: "Time On Site", color: "var(--chart-3)" },
+} satisfies ChartConfig;
+
+function emptyDay(day: string): DayPoint {
+  return {
+    day,
+    label: format(parseISO(day), "MMM d"),
+    minutes: 0,
+    visits: 0,
+    events: [],
+  };
+}
+
+/** Minutes on site and events per day, for every day of the range. */
+function engagementByDay(
+  visits: JourneyVisit[],
+  from: string,
+  to: string,
+): DayPoint[] {
+  const byDay = new Map<string, DayPoint>();
+  for (const visit of visits) {
+    const day = format(parseISO(visit.started_at), "yyyy-MM-dd");
+    const point = byDay.get(day) ?? emptyDay(day);
+    point.minutes += visit.engaged_ms / 60000;
+    point.visits += 1;
+    point.events.push(...visit.events);
+    byDay.set(day, point);
+  }
+  if (!from || !to) return [];
+
+  // Days without a visit sit at zero, so gaps between visits show.
+  return eachDayOfInterval({ start: parseISO(from), end: parseISO(to) }).map(
+    (date) => {
+      const point = byDay.get(format(date, "yyyy-MM-dd"));
+      if (!point) return emptyDay(format(date, "yyyy-MM-dd"));
+      return {
+        ...point,
+        minutes: Math.round(point.minutes * 10) / 10,
+        events: [...point.events].sort((a, b) => a.at.localeCompare(b.at)),
+      };
+    },
+  );
+}
+
+/** The product an event is about; undefined when it isn't about one. */
+function eventProduct(event: JourneyEvent): JourneyProduct | undefined {
+  if (event.type === "cart_change") return event.product;
+  if (event.type === "page_view" && event.page_type === "product") {
+    return event.product;
+  }
+  return undefined;
+}
+
+function EngagementTooltip({
+  active,
+  payload,
+}: {
+  active?: boolean;
+  payload?: { payload: DayPoint }[];
+}) {
+  const point = active ? payload?.[0]?.payload : undefined;
+  if (!point) return null;
+  const rows = [
+    { label: "Time On Site", value: formatEngaged(point.minutes * 60000) },
+    { label: "Visits", value: point.visits.toString() },
+    ...EVENT_ROWS.map((row) => ({
+      label: row.label,
+      value: point.events.filter((event) => event.type === row.type).length,
+    }))
+      .filter((row) => row.value > 0)
+      .map((row) => ({ ...row, value: row.value.toString() })),
+  ];
+  return (
+    <div className="grid min-w-36 gap-1 rounded-lg border bg-background px-2.5 py-1.5 text-xs shadow-xl">
+      <p className="font-medium">{format(parseISO(point.day), "EEE, MMM d")}</p>
+      {rows.map((row) => (
+        <p key={row.label} className="flex justify-between gap-4">
+          <span className="text-muted-foreground">{row.label}</span>
+          <span className="font-medium tabular-nums">{row.value}</span>
+        </p>
+      ))}
+      {point.visits ? (
+        <p className="text-muted-foreground">Click to see full details</p>
+      ) : null}
+    </div>
+  );
+}
+
+/** The product photo, or the event's icon when it isn't about a product. */
+function EventImage({
+  event,
+  icon: EventIcon,
+  className,
+}: {
+  event: JourneyEvent;
+  icon: Icon;
+  className?: string;
+}) {
+  const product = eventProduct(event);
+  return product !== undefined ? (
+    <ProductThumb image={product?.image} className={className} />
+  ) : (
+    <span
+      className={cn(
+        "flex size-10 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground",
+        className,
+      )}
+    >
+      <EventIcon className="size-4" />
+    </span>
+  );
+}
+
+/** One event in the hover card: photo, what happened, when. */
+function EventPreview({ event }: { event: JourneyEvent }) {
+  const text = eventText(event);
+  if (!text) return null;
+  return (
+    <li className="flex items-center gap-2.5">
+      <EventImage event={event} icon={text.icon} />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium">{text.title}</span>
+        <span className="block truncate text-xs text-muted-foreground">
+          {[format(parseISO(event.at), "h:mm a"), text.tag?.label, text.detail]
+            .filter(Boolean)
+            .join(" · ")}
+        </span>
+      </span>
+    </li>
+  );
+}
+
+/** One event in the day panel, with every detail we have. */
+function EventCard({ event }: { event: JourneyEvent }) {
+  const text = eventText(event);
+  if (!text) return null;
+  const product = eventProduct(event);
+  const pageView = event.type === "page_view" ? event : null;
+
+  return (
+    <li className="flex gap-3 rounded-lg border p-3">
+      <EventImage event={event} icon={text.icon} className="size-16" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex items-start justify-between gap-2">
+          <p className="text-sm font-medium">{text.title}</p>
+          <time
+            dateTime={event.at}
+            className="shrink-0 text-xs text-muted-foreground tabular-nums"
+          >
+            {format(parseISO(event.at), "h:mm a")}
+          </time>
+        </div>
+        {text.detail ? (
+          <p className="text-xs text-muted-foreground">{text.detail}</p>
+        ) : null}
+        {text.tag || pageView?.hesitated || pageView?.variants.length ? (
+          <div className="flex flex-wrap gap-1">
+            {text.tag ? (
+              <TonePill tone={text.tag.tone}>{text.tag.label}</TonePill>
+            ) : null}
+            {pageView?.hesitated ? (
+              <TonePill tone="warning">Hesitated</TonePill>
+            ) : null}
+            {pageView?.variants.map((variant, index) => (
+              <TonePill key={`${variant.external_id}-${index}`} tone="neutral">
+                {variant.name} · {formatEngaged(variant.engaged_ms)}
+              </TonePill>
+            ))}
+          </div>
+        ) : null}
+        {product?.url ? (
+          <a
+            href={product.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex w-fit items-center gap-1 text-xs font-medium text-primary hover:underline"
+          >
+            View On Store
+            <IconExternalLink className="size-3.5" />
+          </a>
+        ) : text.href ? (
+          <Link
+            href={text.href}
+            className="w-fit text-xs font-medium text-primary hover:underline"
+          >
+            {event.type === "chat" ? "Open Chat" : "Open Order"}
+          </Link>
+        ) : null}
+      </div>
+    </li>
+  );
+}
+
+/** A side panel with one day's events in full, filterable by type. */
+function JourneyDaySheet({
+  point,
+  open,
+  type,
+  onTypeChange,
+  onClose,
+}: {
+  point: DayPoint | undefined;
+  open: boolean;
+  type: EventFilter;
+  onTypeChange: (type: EventFilter) => void;
+  onClose: () => void;
+}) {
+  const filters = point
+    ? [
+        { value: "all" as EventFilter, label: `All (${point.events.length})` },
+        ...EVENT_ROWS.map((row) => ({
+          value: row.type as EventFilter,
+          label: row.label,
+          count: point.events.filter((event) => event.type === row.type).length,
+        }))
+          .filter((row) => row.count > 0)
+          .map((row) => ({
+            value: row.value,
+            label: `${row.label} (${row.count})`,
+          })),
+      ]
+    : [];
+  const events = point
+    ? point.events.filter((event) => type === "all" || event.type === type)
+    : [];
+
+  return (
+    <Sheet open={open && !!point} onOpenChange={(next) => !next && onClose()}>
+      <SheetContent
+        side="right"
+        className="w-full gap-0 p-0 data-[side=right]:sm:max-w-md"
+      >
+        {point ? (
+          <>
+            <SheetHeader className="gap-3 border-b">
+              <div>
+                <SheetTitle>
+                  {format(parseISO(point.day), "EEEE, MMM d")}
+                </SheetTitle>
+                <SheetDescription>
+                  {formatEngaged(point.minutes * 60000)} On Site ·{" "}
+                  {point.visits} Visit{point.visits === 1 ? "" : "s"}
+                </SheetDescription>
+              </div>
+              <PanelSwitch
+                options={filters}
+                value={type}
+                onChange={onTypeChange}
+              />
+            </SheetHeader>
+            <ol className="flex flex-1 flex-col gap-2 overflow-y-auto p-4">
+              {events.map((event, index) => (
+                <EventCard key={`${event.type}-${index}`} event={event} />
+              ))}
+            </ol>
+          </>
+        ) : null}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+/** A row per tracked event type, an icon under each day it happened. */
+function EventRows({
+  points,
+  onOpen,
+}: {
+  points: DayPoint[];
+  onOpen: (day: string, type: EventFilter) => void;
+}) {
+  const compact = points.length > COMPACT_CHART_DAYS;
+  const rows = EVENT_ROWS.filter((row) =>
+    points.some((point) =>
+      point.events.some((event) => event.type === row.type),
+    ),
+  );
+
+  return (
+    <div className="flex flex-col pb-2">
+      {rows.map((row) => {
+        const RowIcon = row.icon;
+        return (
+          <div key={row.type} className="flex h-8 items-center">
+            <span
+              className="shrink-0 truncate pr-4 text-right text-xs text-muted-foreground"
+              style={{ width: CHART_AXIS_WIDTH }}
+            >
+              {row.label}
+            </span>
+            <div
+              className="relative h-full flex-1 border-t border-dashed"
+              style={{ marginRight: CHART_RIGHT_MARGIN }}
+            >
+              {points.map((point, index) => {
+                const events = point.events.filter(
+                  (event) => event.type === row.type,
+                );
+                if (!events.length) return null;
+                const more = events.length - HOVER_PREVIEW_COUNT;
+                // The line's days are evenly spaced edge to edge; one day sits
+                // in the middle.
+                const left =
+                  points.length > 1 ? (index / (points.length - 1)) * 100 : 50;
+                return (
+                  <HoverCard key={point.day} openDelay={100} closeDelay={100}>
+                    <HoverCardTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label={`${row.label} on ${point.label}: ${events.length}`}
+                        onClick={() => onOpen(point.day, row.type)}
+                        className={cn(
+                          "absolute top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border bg-background hover:bg-muted",
+                          compact ? "size-5" : "size-6",
+                        )}
+                        style={{ left: `${left}%` }}
+                      >
+                        <RowIcon className={compact ? "size-3" : "size-3.5"} />
+                        {events.length > 1 && !compact ? (
+                          <span className="absolute -top-1.5 -right-2.5 rounded-full bg-foreground px-1 text-[10px] leading-4 text-background tabular-nums">
+                            {events.length}
+                          </span>
+                        ) : null}
+                      </button>
+                    </HoverCardTrigger>
+                    <HoverCardContent className="flex w-80 flex-col gap-3 p-3">
+                      <p className="text-xs font-medium text-muted-foreground">
+                        {format(parseISO(point.day), "EEE, MMM d")} ·{" "}
+                        {row.label}
+                      </p>
+                      <ul className="flex flex-col gap-2.5">
+                        {events
+                          .slice(0, HOVER_PREVIEW_COUNT)
+                          .map((event, eventIndex) => (
+                            <EventPreview key={eventIndex} event={event} />
+                          ))}
+                      </ul>
+                      <p className="border-t pt-2 text-xs text-muted-foreground">
+                        {more > 0 ? `+${more} more · ` : ""}Click to see full
+                        details
+                      </p>
+                    </HoverCardContent>
+                  </HoverCard>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Time on site per day as a line, with every tracked event under it. */
+function EngagementChart({
+  points,
+  onOpen,
+}: {
+  points: DayPoint[];
+  onOpen: (day: string, type: EventFilter) => void;
+}) {
+  return (
+    <div className="border-b px-4 pt-3">
+      <ChartContainer
+        config={engagementConfig}
+        className="h-48 w-full [&_.recharts-surface]:cursor-pointer"
+      >
+        <AreaChart
+          accessibilityLayer
+          data={points}
+          margin={{ top: 12, right: CHART_RIGHT_MARGIN, left: 0 }}
+          // A click on a day opens all of its events.
+          onClick={(state) => {
+            if (state?.activeTooltipIndex == null) return;
+            const point = points[Number(state.activeTooltipIndex)];
+            if (point?.visits) onOpen(point.day, "all");
+          }}
+        >
+          <CartesianGrid vertical={false} strokeDasharray="3 3" />
+          <XAxis
+            dataKey="label"
+            tickLine={false}
+            axisLine={false}
+            tickMargin={8}
+            minTickGap={24}
+          />
+          <YAxis
+            tickLine={false}
+            axisLine={false}
+            width={CHART_AXIS_WIDTH}
+            allowDecimals={false}
+            tickFormatter={(value) => `${value}m`}
+          />
+          <ChartTooltip content={<EngagementTooltip />} />
+          <Area
+            type="monotone"
+            dataKey="minutes"
+            stroke="var(--color-minutes)"
+            strokeWidth={2}
+            fill="var(--color-minutes)"
+            fillOpacity={0.1}
+            dot={(props: {
+              cx?: number;
+              cy?: number;
+              index?: number;
+              payload?: DayPoint;
+            }) => (
+              <circle
+                key={`dot-${props.index}`}
+                cx={props.cx}
+                cy={props.cy}
+                r={props.payload?.visits ? 4 : 0}
+                fill="var(--color-minutes)"
+                stroke="var(--background)"
+                strokeWidth={2}
+              />
+            )}
+            activeDot={{ r: 5, strokeWidth: 2, stroke: "var(--background)" }}
+          />
+        </AreaChart>
+      </ChartContainer>
+      <EventRows points={points} onOpen={onOpen} />
+    </div>
+  );
+}
+
+/** The shopper's visits in a date range: a day-by-day chart, then the visits. */
 export function ShoppingJourneyPanel({
   storeCode,
   shopper,
@@ -362,6 +882,31 @@ export function ShoppingJourneyPanel({
     (state) => state.GetCustomerReducer.FetchShopperJourneyState,
   );
   const visits = journey.results;
+  const [range, setRange] = useState<DashboardFilterState>(
+    DEFAULT_DASHBOARD_FILTERS,
+  );
+  const [daySheet, setDaySheet] = useState<{
+    day: string;
+    type: EventFilter;
+    open: boolean;
+  }>({ day: "", type: "all", open: false });
+  const { from, to } = resolveDashboardRange(range);
+  const points = engagementByDay(visits, from, to);
+
+  // Load the range's visits again whenever the shopper or the range changes.
+  useEffect(() => {
+    if (!storeCode || !from || !to) return;
+    dispatch(
+      FetchShopperJourney({
+        storeCode,
+        shopper,
+        pageSize: JOURNEY_RANGE_PAGE_SIZE,
+        startedFrom: startOfDay(from),
+        startedTo: endOfDay(to),
+      }),
+    );
+  }, [dispatch, storeCode, shopper, from, to]);
+
   const facts = summary?.first_seen
     ? [
         { label: "First Seen", value: activityTime(summary.first_seen) },
@@ -375,7 +920,19 @@ export function ShoppingJourneyPanel({
     : [];
 
   return (
-    <Panel title="Shopping Journey">
+    <Panel
+      title="Shopping Journey"
+      action={
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <DashboardRangeFilter
+            filters={range}
+            onChange={setRange}
+            numberOfMonths={1}
+            options={JOURNEY_RANGE_OPTIONS}
+          />
+        </div>
+      }
+    >
       {facts.length ? (
         <dl className="grid grid-cols-2 gap-3 border-b px-4 py-3 sm:grid-cols-4">
           {facts.map((fact) => (
@@ -394,6 +951,10 @@ export function ShoppingJourneyPanel({
 
       {visits.length ? (
         <>
+          <EngagementChart
+            points={points}
+            onOpen={(day, type) => setDaySheet({ day, type, open: true })}
+          />
           <ul className="divide-y">
             {visits.map((visit) => (
               <VisitItem key={visit.id} visit={visit} />
@@ -416,6 +977,9 @@ export function ShoppingJourneyPanel({
                       storeCode,
                       shopper,
                       page: page + 1,
+                      pageSize: JOURNEY_RANGE_PAGE_SIZE,
+                      startedFrom: startOfDay(from),
+                      startedTo: endOfDay(to),
                     }),
                   )
                 }
@@ -432,11 +996,23 @@ export function ShoppingJourneyPanel({
         </p>
       ) : isSuccess ? (
         <p className="px-4 py-6 text-center text-sm text-muted-foreground">
-          No tracked visits yet.
+          {summary?.visits
+            ? "No visits in this period."
+            : "No tracked visits yet."}
         </p>
       ) : (
         <LoadingState label="Loading journey…" />
       )}
+
+      <JourneyDaySheet
+        point={points.find((point) => point.day === daySheet.day)}
+        open={daySheet.open}
+        type={daySheet.type}
+        onTypeChange={(type) =>
+          setDaySheet((current) => ({ ...current, type }))
+        }
+        onClose={() => setDaySheet((current) => ({ ...current, open: false }))}
+      />
     </Panel>
   );
 }

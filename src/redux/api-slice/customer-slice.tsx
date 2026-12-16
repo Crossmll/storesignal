@@ -492,12 +492,30 @@ export const FetchShopperJourney = createAsyncThunk(
       storeCode,
       shopper,
       page = 1,
-    }: { storeCode: string; shopper: Shopper; page?: number },
+      pageSize,
+      startedFrom,
+      startedTo,
+    }: {
+      storeCode: string;
+      shopper: Shopper;
+      page?: number;
+      pageSize?: number;
+      /** ISO datetimes: only visits that started in this range. */
+      startedFrom?: string;
+      startedTo?: string;
+    },
     thunkAPI,
   ) => {
     try {
+      const params = new URLSearchParams({
+        store_code: storeCode,
+        page: String(page),
+      });
+      if (pageSize) params.set("page_size", String(pageSize));
+      if (startedFrom) params.set("started_from", startedFrom);
+      if (startedTo) params.set("started_to", startedTo);
       const response = await axiosInstance.get(
-        `${ENDPOINTS.fetchShopperJourney(shopper.kind, shopper.id)}?store_code=${storeCode}&page=${page}`,
+        `${ENDPOINTS.fetchShopperJourney(shopper.kind, shopper.id)}?${params}`,
         { useBackend: true },
       );
       return toPaginatedList<JourneyVisit>(
@@ -652,6 +670,8 @@ const CustomerSlice = createSlice({
       FetchShopperJourneyIsError: null as null | string | object,
       FetchShopperJourneyPage: 1,
       FetchShopperJourneyData: emptyJourney,
+      // The newest request; a slower reply for an older range is dropped.
+      FetchShopperJourneyRequestId: "",
     },
     FetchShopperJourneySummaryState: {
       FetchShopperJourneySummaryIsLoading: false,
@@ -741,6 +761,7 @@ const CustomerSlice = createSlice({
       })
       .addCase(FetchShopperJourney.pending, (state, action) => {
         const journey = state.FetchShopperJourneyState;
+        journey.FetchShopperJourneyRequestId = action.meta.requestId;
         journey.FetchShopperJourneyIsLoading = true;
         journey.FetchShopperJourneyIsError = null;
         // A first page is a new shopper: drop the last one's visits.
@@ -751,6 +772,9 @@ const CustomerSlice = createSlice({
       })
       .addCase(FetchShopperJourney.fulfilled, (state, action) => {
         const journey = state.FetchShopperJourneyState;
+        if (action.meta.requestId !== journey.FetchShopperJourneyRequestId) {
+          return;
+        }
         const page = action.meta.arg.page ?? 1;
         journey.FetchShopperJourneyIsLoading = false;
         journey.FetchShopperJourneyIsSuccess = true;
@@ -767,6 +791,12 @@ const CustomerSlice = createSlice({
               };
       })
       .addCase(FetchShopperJourney.rejected, (state, action) => {
+        if (
+          action.meta.requestId !==
+          state.FetchShopperJourneyState.FetchShopperJourneyRequestId
+        ) {
+          return;
+        }
         state.FetchShopperJourneyState.FetchShopperJourneyIsLoading = false;
         state.FetchShopperJourneyState.FetchShopperJourneyIsError =
           action.payload as string | object;
