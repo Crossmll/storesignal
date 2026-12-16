@@ -1312,7 +1312,11 @@ function ConversationPanel({
             ).map((option) => (
               <DropdownMenuItem
                 key={option.mode}
-                onSelect={() => setSelectedSendMode(option.mode)}
+                onSelect={() => {
+                  // The main button now shows this option, and it sends at once.
+                  setSelectedSendMode(option.mode);
+                  onSend(option.mode);
+                }}
                 className="items-start gap-3 py-2.5"
               >
                 <option.icon className="mt-0.5 size-4" />
