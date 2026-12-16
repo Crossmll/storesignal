@@ -1149,6 +1149,8 @@ export type SupportTicketActivityItem = {
   type: "created" | "status_changed" | "assigned" | SupportTicketChangeType;
   /** Who did it, or null when the system did (creation) or the name is unknown. */
   actor: string | null;
+  /** status_changed only: what made the change when no person did, e.g. "auto_close". */
+  source?: string | null;
   /** Previous status, agent or value; for "created" and "tag_added" always null. */
   from_value: string | null;
   /** New status, agent or value; for "created" who opened it (ai, agent, rule); for "tag_removed" null. */
