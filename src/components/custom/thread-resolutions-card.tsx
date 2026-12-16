@@ -107,7 +107,7 @@ export function ThreadResolutionsCard({
                   <span className="pl-9 text-xs text-muted-foreground">
                     {byAgent
                       ? `By agent ${resolution.resolved_by_name || ""}`.trim()
-                      : "By AI"}
+                      : "By AI Agent"}
                     {time ? ` · ${time}` : ""}
                   </span>
                   {/* Why: shown for the selected issue. */}
