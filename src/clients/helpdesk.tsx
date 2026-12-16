@@ -2044,7 +2044,8 @@ export default function HelpDesk() {
   );
   // On a reload or shared link with `?status=`, open that status's tab.
   useEffect(() => {
-    if (appliedStatuses.length) setActiveQueue(appliedStatuses[0]);
+    // The store only: the "All" tab starts off, so there is nothing to reset.
+    if (appliedStatuses.length) dispatch(setHelpdeskQueue(appliedStatuses[0]));
     // First render only; after that, clicking a tab or applying the filter
     // picks the tab.
     // eslint-disable-next-line react-hooks/exhaustive-deps
