@@ -782,11 +782,15 @@ export default function ThreadDetail({ threadId }: { threadId: string }) {
         <div className="flex items-center gap-4 border-b px-5 py-5">
           {hasInsights && <ResolutionRing value={resolutionRate} />}
           <div>
-            <h2 className="text-lg font-semibold">AI Insights</h2>
+            <div className="flex items-center gap-1.5">
+              <h2 className="text-lg font-semibold">AI Insights</h2>
+              {hasInsights && FetchAIInsightData?.reason_for_score && (
+                <InfoIcon text={FetchAIInsightData.reason_for_score} />
+              )}
+            </div>
             {hasInsights && (
               <p className="text-sm text-muted-foreground">
-                {FetchAIInsightData?.reason_for_score ||
-                  "Conversation quality and resolution analysis."}
+                Conversation quality and resolution analysis.
               </p>
             )}
           </div>
@@ -880,14 +884,6 @@ export default function ThreadDetail({ threadId }: { threadId: string }) {
           )}
         </div>
       </ThreadCard>
-      <ThreadResolutionsCard
-        resolutions={resolutions}
-        loading={resolutionsLoading}
-        failed={resolutionsFailed}
-        isOpen={Boolean(details?.is_active)}
-        selectedId={selectedResolution?.id ?? null}
-        onSelect={(id) => selectResolution(id, true)}
-      />
       {hasInsights && (
         <ThreadCard
           title={
@@ -919,6 +915,14 @@ export default function ThreadDetail({ threadId }: { threadId: string }) {
           )}
         </ThreadCard>
       )}
+      <ThreadResolutionsCard
+        resolutions={resolutions}
+        loading={resolutionsLoading}
+        failed={resolutionsFailed}
+        isOpen={Boolean(details?.is_active)}
+        selectedId={selectedResolution?.id ?? null}
+        onSelect={(id) => selectResolution(id, true)}
+      />
     </div>
   );
   const customer = (

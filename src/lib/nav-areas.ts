@@ -34,6 +34,7 @@ import {
   IconUserOff,
   IconMailOpened,
   IconUsersGroup,
+  IconUserQuestion,
   IconShoppingBag,
   IconVolume,
   type Icon,
@@ -103,6 +104,15 @@ export const NAV_AREAS = {
         pageDescription:
           "Who your best customers are and who is about to stop buying.",
         icon: IconUsersGroup,
+      },
+      {
+        href: "/crm/guests",
+        title: "Guests",
+        description:
+          "Shoppers who browsed without signing in, and what they did.",
+        pageDescription:
+          "Every shopper who browsed without signing in: how often they came back, what they looked at and whether they chatted. Once a guest logs in or gives their email in a chat, they move to Customers.",
+        icon: IconUserQuestion,
       },
       {
         href: "/crm/orders",
