@@ -116,7 +116,6 @@ export function CurrentPlanCard({
   const failing =
     autoRenew?.status === "pending" || autoRenew?.status === "halted";
   const onShopify = overview.provider === "shopify";
-
   // Badge: where the renewal stands.
   const status: { label: string; tone: BadgeTone } | null = failing
     ? { label: "Payment Failing", tone: "danger" }
@@ -162,15 +161,15 @@ export function CurrentPlanCard({
 
   return (
     <Card className="desktop:col-span-2">
-      <CardContent className="flex flex-col gap-3 py-4">
+      <CardContent className="flex flex-col gap-4 py-5">
         {/* Plan name, badges and price */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-3">
-            {/* The icon only fits beside the name on wider screens. */}
-            <div className="hidden size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary sm:flex">
+            <div className="hidden size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary sm:flex">
               <IconCrown className="size-5" />
             </div>
-            <div className="flex flex-col gap-1">
+
+            <div className="flex flex-col gap-0.5">
               <div className="flex flex-wrap items-center gap-2">
                 <Typography variant="h4" as="h3">
                   {credits.plan?.name ?? "No Plan"}
@@ -222,7 +221,7 @@ export function CurrentPlanCard({
         </div>
 
         {/* Key facts */}
-        <dl className="grid grid-cols-1 gap-2 rounded-lg bg-muted/50 px-3 py-2.5 sm:grid-cols-3 sm:gap-3">
+        <dl className="grid grid-cols-1 gap-2 rounded-xl bg-muted/50 px-4 py-3 sm:grid-cols-3 sm:gap-3">
           <Fact icon={IconCalendar} label="Start Date" value={startDate} />
           <Fact icon={IconRefresh} label="Next Renewal" value={nextRenewal} />
           <Fact icon={IconCalendarEvent} label="End Date" value={endDate} />
@@ -349,7 +348,7 @@ export function CreditsCard({
   canBuy: boolean;
   onBuyCredits: () => void;
 }) {
-  if (!credits) return <Skeleton className="h-44 rounded-xl" />;
+  if (!credits) return <Skeleton className="h-44 rounded-2xl" />;
   const monthly = credits.monthly_credits ?? 0;
   // Share of this month's allocation still available (capped for carry-over).
   // Rounded down, so a month with any credits used never shows as full.
@@ -359,19 +358,24 @@ export function CreditsCard({
       : credits.balance > 0
         ? 100
         : 0;
+
   return (
     <Card>
-      <CardContent className="flex flex-1 flex-col gap-3 py-4">
+      <CardContent className="flex flex-1 flex-col gap-4 py-5">
+        {/* AI Balance heading */}
         <div className="flex items-start justify-between gap-3">
           <Typography variant="h4" as="h3">
             AI Balance
           </Typography>
         </div>
+
+        {/* Available balance */}
         <div>
-          <div className="flex items-baseline gap-2">
+          <div className="mt-0.5 flex items-baseline gap-2">
             <Typography variant="h2" as="p" className="tabular-nums">
               {formatMoney(credits.balance, credits.currency)}
             </Typography>
+
             {monthly > 0 && (
               <>
                 <span className="text-sm text-muted-foreground">
@@ -384,8 +388,10 @@ export function CreditsCard({
               </>
             )}
           </div>
+
+          {/* Monthly balance progress */}
           {monthly > 0 && (
-            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-primary/15">
+            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-primary/15">
               <div
                 className="h-full rounded-full bg-primary transition-all"
                 style={{ width: `${percent}%` }}
@@ -394,6 +400,7 @@ export function CreditsCard({
           )}
         </div>
 
+        {/* Actions */}
         <div className="mt-auto flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
