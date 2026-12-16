@@ -339,7 +339,9 @@ export function CreditsCard({
   onBuyCredits: () => void;
 }) {
   if (!credits) return <Skeleton className="h-44 rounded-2xl" />;
+
   const monthly = credits.monthly_credits ?? 0;
+
   // Share of this month's allocation still available (capped for carry-over).
   // Rounded down, so a month with any credits used never shows as full.
   const percent =
@@ -348,14 +350,24 @@ export function CreditsCard({
       : credits.balance > 0
         ? 100
         : 0;
+
   return (
     <Card>
       <CardContent className="flex flex-1 flex-col gap-4 py-5">
+        {/* AI Balance heading */}
+        <div className="flex items-start justify-between gap-3">
+          <Typography variant="h4" as="h3">
+            AI Balance
+          </Typography>
+        </div>
+
+        {/* Available balance */}
         <div>
           <div className="mt-0.5 flex items-baseline gap-2">
             <Typography variant="h2" as="p" className="tabular-nums">
               {formatMoney(credits.balance, credits.currency)}
             </Typography>
+
             {monthly > 0 && (
               <>
                 <span className="text-sm text-muted-foreground">
@@ -368,6 +380,8 @@ export function CreditsCard({
               </>
             )}
           </div>
+
+          {/* Monthly balance progress */}
           {monthly > 0 && (
             <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-primary/15">
               <div
@@ -376,7 +390,8 @@ export function CreditsCard({
               />
             </div>
           )}
-          {/* Chat widget off: an amber note instead of small red text */}
+
+          {/* Chat widget off: amber warning */}
           {!credits.has_quota && (
             <div className="mt-3">
               <Notice tone="warning" icon={IconAlertTriangle}>
@@ -388,6 +403,7 @@ export function CreditsCard({
           )}
         </div>
 
+        {/* Actions */}
         <div className="mt-auto flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
@@ -397,6 +413,7 @@ export function CreditsCard({
           >
             Add Balance
           </Button>
+
           <Button variant="link" size="sm" asChild>
             <Link href="/settings/ai-usage">
               See Usage <IconArrowRight className="size-4" />
