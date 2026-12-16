@@ -60,7 +60,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ticketRef } from "@/components/custom/ticket-priority-bar";
 import { useNow } from "@/hooks/use-now";
 import { capitalizeText } from "@/lib/helpers";
-import { slaDueLabel } from "@/lib/sla";
+import { formatCountdown, slaDueLabel } from "@/lib/sla";
 import {
   CHANNEL_META,
   DEFAULT_TICKET_LANGUAGE,
@@ -381,7 +381,7 @@ function slaRows(sla: SupportTicketSla, now: number): SlaRow[] {
         label: SLA_LABELS[key],
         eventAt: target.breached_at || (overdue ? target.due_at : null),
         value: overdue
-          ? `Overdue by ${formatSpan(Math.abs(remaining) / 60000, true)}`
+          ? `Overdue by ${formatCountdown(Math.abs(remaining))}`
           : `Due in ${formatSpan(remaining / 60000, true)}`,
         tone: overdue
           ? "danger"
