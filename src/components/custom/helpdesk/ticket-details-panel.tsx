@@ -330,7 +330,7 @@ type SlaRow = {
   label: string;
   value: string;
   eventAt: string | null;
-  tone: "primary" | "warning" | "success" | "danger";
+  tone: "success" | "danger";
   fraction: number;
   caption: string;
 };
@@ -375,24 +375,15 @@ function slaRows(sla: SupportTicketSla, now: number): SlaRow[] {
       }
 
       const remaining = due - now;
-      const overdue = remaining < 0 || Boolean(target.breached_at);
+      // Only overdue rows are shown; "Due in" comes from `slaDueLabel`.
+      if (remaining >= 0 && !target.breached_at) return null;
       return {
         key,
         label: SLA_LABELS[key],
-        eventAt: target.breached_at || (overdue ? target.due_at : null),
-        value: overdue
-          ? `Overdue by ${formatCountdown(Math.abs(remaining))}`
-          : `Due in ${formatSpan(remaining / 60000, true)}`,
-        tone: overdue
-          ? "danger"
-          : target.status === "due_soon"
-            ? "warning"
-            : "primary",
-        fraction: overdue
-          ? 1
-          : span
-            ? Math.min(1, Math.max(0.02, (now - start) / span))
-            : 0,
+        eventAt: target.breached_at || target.due_at,
+        value: `Overdue by ${formatCountdown(Math.abs(remaining))}`,
+        tone: "danger",
+        fraction: 1,
         caption: [
           targetLabel,
           `started ${formatTicketTime(new Date(start).toISOString())}`,
