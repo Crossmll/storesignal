@@ -42,7 +42,6 @@ import {
 } from "@/components/custom/customer-header";
 import { TagsCell } from "@/components/custom/threads-columns";
 import { InfoIcon } from "@/components/custom/info-icon";
-import { ScoreExplanation } from "@/components/custom/score-explanation";
 import { CreditLabel } from "@/components/custom/credit-label";
 import { closedByLabel, closeReasonLabel } from "@/lib/thread-options";
 import { LinkCustomerDialog } from "@/components/custom/link-customer-dialog";
@@ -780,8 +779,8 @@ export default function ThreadDetail({ threadId }: { threadId: string }) {
           <div>
             <div className="flex items-center gap-1.5">
               <h2 className="text-lg font-semibold">AI Insights</h2>
-              {hasInsights && (
-                <ScoreExplanation text={FetchAIInsightData?.reason_for_score} />
+              {hasInsights && FetchAIInsightData?.reason_for_score && (
+                <InfoIcon text={FetchAIInsightData.reason_for_score} />
               )}
             </div>
             {hasInsights && (
