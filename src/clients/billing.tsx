@@ -31,9 +31,9 @@ import {
   fetchBillingOverview,
   fetchBillingPlans,
   fetchTopUpPacks,
-  requestPlanContact, 
+  requestPlanContact,
   verifyBillingPayment,
-  type BillingPlan, 
+  type BillingPlan,
   type CancelReason,
   type CheckoutRequest,
   type CheckoutResult,
@@ -327,7 +327,7 @@ export default function Billing({
     });
   };
 
-    const handleContact = async (plan: BillingPlan, targetCycle: Cycle) => {
+  const handleContact = async (plan: BillingPlan, targetCycle: Cycle) => {
     const key = `${plan.id}-${targetCycle}`;
     setContacting(true);
     try {
@@ -393,8 +393,8 @@ export default function Billing({
         onCycleChange={setCycle}
         disabled={!enabled || busy !== null}
         onChoose={(plan, choice) => setTarget({ plan, cycle, choice })}
-        onContact={handleContact} 
-        contacting={contacting} 
+        onContact={handleContact}
+        contacting={contacting}
       />
       <ContactSuccessDialog
         message={contactMessage}
