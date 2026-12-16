@@ -31,12 +31,15 @@ import {
   fetchBillingOverview,
   fetchBillingPlans,
   fetchTopUpPacks,
+  requestPlanContact, 
   verifyBillingPayment,
+  type BillingPlan, 
   type CancelReason,
   type CheckoutRequest,
   type CheckoutResult,
 } from "@/redux/api-slice/billing-slice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+import ContactSuccessDialog from "@/components/custom/billing/contact-success-dialog";
 
 // Re-read billing this long after an unconfirmed payment (ms), so a webhook
 // that lands a little later still shows up without a reload.
@@ -110,10 +113,13 @@ export default function Billing({
   const [target, setTarget] = useState<PlanTarget | null>(null);
   const [packsOpen, setPacksOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [contacting, setContacting] = useState(false);
+  const [contactMessage, setContactMessage] = useState<string | null>(null);
   // Which payment is waiting, e.g. "top_up-3", so only its button spins.
   const [busy, setBusy] = useState<string | null>(null);
   // Set before the first await: a fast double click can't start two payments.
   const paying = useRef(false);
+  const contacted = useRef(new Set<string>());
 
   // Plan and credits belong to the picked store; reloaded when it changes.
   const storeCode = useAppSelector(
@@ -321,6 +327,28 @@ export default function Billing({
     });
   };
 
+    const handleContact = async (plan: BillingPlan, targetCycle: Cycle) => {
+    const key = `${plan.id}-${targetCycle}`;
+    setContacting(true);
+    try {
+      const message = await dispatch(
+        requestPlanContact({ plan: plan.id, billing_cycle: targetCycle }),
+      ).unwrap();
+      if (contacted.current.has(key)) {
+        // Sent before: keep the old toast.
+        toast.success(message);
+      } else {
+        contacted.current.add(key);
+        setContactMessage(message);
+      }
+    } catch (error) {
+      toast.error("Couldn't send your request.", {
+        description: typeof error === "string" ? error : undefined,
+      });
+    } finally {
+      setContacting(false);
+    }
+  };
   const scheduled = overview?.scheduled_change;
   const autoRenew = overview?.auto_renew;
   const currentName = onPaidPlan ? (credits?.plan?.name ?? null) : null;
@@ -365,6 +393,12 @@ export default function Billing({
         onCycleChange={setCycle}
         disabled={!enabled || busy !== null}
         onChoose={(plan, choice) => setTarget({ plan, cycle, choice })}
+        onContact={handleContact} 
+        contacting={contacting} 
+      />
+      <ContactSuccessDialog
+        message={contactMessage}
+        onClose={() => setContactMessage(null)}
       />
 
       <ChangePlanDialog

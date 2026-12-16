@@ -16,7 +16,7 @@ import { Typography } from "@/components/ui/typography";
 import { BADGE_TONE_STYLES } from "@/lib/badge-tones";
 import { cn } from "@/lib/utils";
 import type { BillingPlan, PlanChoice } from "@/redux/api-slice/billing-slice";
-
+import { Spinner } from "@/components/ui/spinner";
 /** The plan highlighted as "Most popular" in the grid. */
 const POPULAR_PLAN_CODE = "pro";
 
@@ -35,8 +35,7 @@ function bestYearlySaving(plans: BillingPlan[]) {
   return Math.round(best * 100);
 }
 
-/** Where "Contact Us" goes for a custom-priced plan: StoreSignal's contact page. */
-const CONTACT_US_URL = "https://storesignal.ai/contact-us/";
+
 
 /**
  * Every plan as a card, for one billing cycle, with the Monthly / Yearly
@@ -50,6 +49,8 @@ export default function PlanGrid({
   onCycleChange,
   disabled,
   onChoose,
+  onContact,
+  contacting,
 }: {
   plans: BillingPlan[];
   isLoading: boolean;
@@ -58,6 +59,10 @@ export default function PlanGrid({
   /** Payments off, or a payment already in progress. */
   disabled: boolean;
   onChoose: (plan: BillingPlan, choice: PlanChoice) => void;
+  /** Contact Us on a custom-priced plan. */
+  onContact: (plan: BillingPlan, cycle: Cycle) => void;
+  /** A Contact Us request is being sent. */
+  contacting?: boolean;
 }) {
   // One switch for every card, so the cards open and close together and stay the same height.
   const [expanded, setExpanded] = useState(false);
@@ -245,14 +250,19 @@ export default function PlanGrid({
               {/* Action */}
               <div className="mt-auto flex flex-col">
                 {custom ? (
-                  <Button variant="outline" asChild>
-                    <a
-                      href={CONTACT_US_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Contact Us
-                    </a>
+                  <Button
+                    variant="outline"
+                    disabled={contacting}
+                    onClick={() => onContact(plan, cycle)}
+                  >
+                    {contacting ? (
+                      <>
+                        <Spinner className="size-4" />
+                        Sending...
+                      </>
+                    ) : (
+                      "Contact Us"
+                    )}
                   </Button>
                 ) : (
                   <Button
