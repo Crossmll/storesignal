@@ -440,9 +440,10 @@ const queues = [
 const statusFilterOptions = [
   { key: "resolved", label: "Resolved" },
   { key: "closed", label: "Closed" },
+  // Not a status: lists tickets of every status.
+  { key: "all", label: "All" },
 ] as const;
 
-// The "All" tab lists tickets of every status.
 const ALL_STATUSES: SupportTicketStatus[] = [
   "open",
   "reopen",
@@ -566,7 +567,7 @@ function TicketListPanel({
   activeFilter,
   filterCounts,
   onQueueChange,
-  showAll,
+  activeQueue,
   sortOrder,
   onSortChange,
   onSelectTicket,
@@ -593,13 +594,13 @@ function TicketListPanel({
   /** The status of the selected tab; the list shows only these tickets. */
   listStatuses: SupportTicketStatus[];
   /** The status picked in the filter, if any; it gets its own tab. */
-  pickedStatuses: SupportTicketStatus[];
+  pickedStatuses: (typeof statusFilterOptions)[number]["key"][];
   /** The left panel's view (`?filter=`), which names the list. */
   activeFilter: string;
   filterCounts: SupportTicketFilterCounts | null;
   onQueueChange: (queue: SupportTicketStatus | "all") => void;
-  /** The "All" tab is selected. */
-  showAll: boolean;
+  /** The selected tab. */
+  activeQueue: SupportTicketStatus | "all";
   sortOrder: SupportTicketOrdering;
   onSortChange: (order: SupportTicketOrdering) => void;
   onSelectTicket: (ticketId: number) => void;
@@ -624,17 +625,13 @@ function TicketListPanel({
   const isPhone = useIsMobile();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const title = helpdeskViewLabel(activeFilter, filterCounts);
-  // Open and Reopen always, plus a tab for the status picked in the filter,
-  // and "All" for every status.
+  // Open and Reopen always, plus a tab for the status picked in the filter.
   const tabs = [
     ...queues,
     ...statusFilterOptions.filter((option) =>
       pickedStatuses.includes(option.key),
     ),
-    { key: "all", label: "All" } as const,
   ];
-  const tabActive = (key: (typeof tabs)[number]["key"]) =>
-    key === "all" ? showAll : !showAll && listStatuses.includes(key);
   const tabCount = (key: (typeof tabs)[number]["key"]) =>
     key === "all"
       ? ALL_STATUSES.reduce(
@@ -750,7 +747,7 @@ function TicketListPanel({
                     })
                   }
                   className={cn(
-                    "h-8 rounded-md border px-3 text-sm transition-colors",
+                    "h-8 rounded-full border px-3 text-sm transition-colors",
                     active
                       ? "border-primary bg-primary/10 font-medium text-primary"
                       : "bg-background text-foreground hover:bg-muted",
@@ -789,7 +786,7 @@ function TicketListPanel({
                     })
                   }
                   className={cn(
-                    "h-8 rounded-md border px-3 text-sm transition-colors",
+                    "h-8 rounded-full border px-3 text-sm transition-colors",
                     active
                       ? "border-primary bg-primary/10 font-medium text-primary"
                       : "bg-background text-foreground hover:bg-muted",
@@ -934,7 +931,7 @@ function TicketListPanel({
       <div className="shrink-0 px-4 pb-3">
         <div className="hidden gap-0.5 rounded-lg bg-muted p-1 md:flex">
           {tabs.map((queue) => {
-            const active = tabActive(queue.key);
+            const active = queue.key === activeQueue;
             return (
               <button
                 key={queue.key}
@@ -959,7 +956,7 @@ function TicketListPanel({
         </div>
         <div className="flex gap-1.5 md:hidden">
           {tabs.map((queue) => {
-            const active = tabActive(queue.key);
+            const active = queue.key === activeQueue;
             return (
               <button
                 key={queue.key}
@@ -967,7 +964,7 @@ function TicketListPanel({
                 aria-pressed={active}
                 onClick={() => !active && onQueueChange(queue.key)}
                 className={cn(
-                  "flex h-9 min-w-0 flex-auto items-center justify-center gap-1 rounded-md border px-2 text-[13px] whitespace-nowrap",
+                  "flex h-9 min-w-0 flex-auto items-center justify-center gap-1 rounded-full border px-2 text-[13px] whitespace-nowrap",
                   active
                     ? "border-primary bg-primary font-medium text-primary-foreground"
                     : "bg-background text-foreground",
@@ -1335,11 +1332,7 @@ function ConversationPanel({
             ).map((option) => (
               <DropdownMenuItem
                 key={option.mode}
-                onSelect={() => {
-                  // The main button now shows this option, and it sends at once.
-                  setSelectedSendMode(option.mode);
-                  onSend(option.mode);
-                }}
+                onSelect={() => setSelectedSendMode(option.mode)}
                 className="items-start gap-3 py-2.5"
               >
                 <option.icon className="mt-0.5 size-4" />
@@ -1883,12 +1876,8 @@ export default function HelpDesk() {
   const activeQueue = useAppSelector(
     (state) => state.GetSupportTicketsReducer.HelpdeskQueue,
   );
-  // The "All" tab is local: it is not a status, so it is not in the store.
-  const [showAll, setShowAll] = useState(false);
-  const setActiveQueue = (queue: SupportTicketStatus) => {
-    setShowAll(false);
+  const setActiveQueue = (queue: SupportTicketStatus | "all") =>
     dispatch(setHelpdeskQueue(queue));
-  };
   // Back on "Open" next time, as it was when the tab was local to the screen.
   useEffect(
     () => () => {
@@ -2035,17 +2024,16 @@ export default function HelpDesk() {
   // the one added by the filter.
   const listStatuses = useMemo<SupportTicketStatus[]>(
     () =>
-      showAll
+      activeQueue === "all"
         ? ALL_STATUSES
         : appliedFilters.statuses.some((status) => status === activeQueue)
-          ? appliedFilters.statuses
+          ? (appliedFilters.statuses as SupportTicketStatus[])
           : [activeQueue],
-    [showAll, appliedFilters.statuses, activeQueue],
+    [appliedFilters.statuses, activeQueue],
   );
   // On a reload or shared link with `?status=`, open that status's tab.
   useEffect(() => {
-    // The store only: the "All" tab starts off, so there is nothing to reset.
-    if (appliedStatuses.length) dispatch(setHelpdeskQueue(appliedStatuses[0]));
+    if (appliedStatuses.length) setActiveQueue(appliedStatuses[0]);
     // First render only; after that, clicking a tab or applying the filter
     // picks the tab.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2861,8 +2849,7 @@ export default function HelpDesk() {
   const handleQueueChange = (queue: SupportTicketStatus | "all") => {
     // Switching tabs keeps the filter: its tab stays until the filter is
     // cleared.
-    if (queue === "all") setShowAll(true);
-    else setActiveQueue(queue);
+    setActiveQueue(queue);
     setPage(1);
     setActiveTicketId(null);
     setPortraitView("list");
@@ -3776,7 +3763,7 @@ export default function HelpDesk() {
           activeFilter={activeFilter}
           filterCounts={FetchSupportTicketFilterCountsData}
           onQueueChange={handleQueueChange}
-          showAll={showAll}
+          activeQueue={activeQueue}
           sortOrder={sortOrder}
           onSortChange={handleSortChange}
           onSelectTicket={handleSelectTicket}
