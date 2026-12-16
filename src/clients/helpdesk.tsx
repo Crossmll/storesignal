@@ -2013,6 +2013,12 @@ export default function HelpDesk() {
         : [activeQueue],
     [appliedFilters.statuses, activeQueue],
   );
+  // The socket reads them from here: reconnecting it on every tab switch
+  // dropped the events sent while it was down.
+  const listStatusesRef = useRef(listStatuses);
+  useEffect(() => {
+    listStatusesRef.current = listStatuses;
+  }, [listStatuses]);
   // On a reload or shared link with `?status=`, open that status's tab.
   useEffect(() => {
     if (appliedStatuses.length) setActiveQueue(appliedStatuses[0]);
@@ -2129,7 +2135,7 @@ export default function HelpDesk() {
 
           // A status that changed on its own (a customer reply reopening a
           // closed ticket) takes the ticket out of the queue being viewed.
-          if (!listStatuses.includes(updatedTicket.status)) {
+          if (!listStatusesRef.current.includes(updatedTicket.status)) {
             return currentRows.filter((row) => row.id !== incomingTicket.id);
           }
 
@@ -2138,7 +2144,7 @@ export default function HelpDesk() {
           );
         }
 
-        if (!listStatuses.includes(incomingTicket.status)) {
+        if (!listStatusesRef.current.includes(incomingTicket.status)) {
           return currentRows;
         }
 
@@ -2178,7 +2184,9 @@ export default function HelpDesk() {
         };
       });
     },
-    [listStatuses],
+    // The ref, not the statuses: a new callback per tab would reconnect
+    // the socket.
+    [listStatusesRef],
   );
 
   const appendSocketMessage = useCallback(
@@ -2375,7 +2383,7 @@ export default function HelpDesk() {
 
               // The reply may have reopened the ticket, moving it to
               // another queue.
-              if (!listStatuses.includes(updatedTicket.status)) {
+              if (!listStatusesRef.current.includes(updatedTicket.status)) {
                 return rowsWithoutTicket;
               }
 
@@ -2388,7 +2396,7 @@ export default function HelpDesk() {
               return [updatedTicket, ...rowsWithoutTicket];
             }
 
-            if (!listStatuses.includes(incomingTicket.status)) {
+            if (!listStatusesRef.current.includes(incomingTicket.status)) {
               return currentRows;
             }
 
@@ -2463,9 +2471,9 @@ export default function HelpDesk() {
     };
     // Reopening the socket on mark-read handler changes would churn the
     // connection; the handler is invoked with fresh state via refs.
+    // Not on a tab switch either: the tab's statuses come from a ref too.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
-    activeQueue,
     appendSocketMessage,
     session?.user?.access_token,
     storeCode,
@@ -2691,7 +2699,16 @@ export default function HelpDesk() {
   }, [dispatch, storeCode, activeTicketId]);
 
   useEffect(() => {
-    if (!FetchSupportTicketDetailsData) return;
+    // Only the open ticket's details: an answer that lands after a store
+    // switch (or after another ticket was opened) must not bring the old
+    // ticket back into the list, conversation and sidebar.
+    if (
+      !FetchSupportTicketDetailsData ||
+      FetchSupportTicketDetailsData.id !==
+        currentActiveSupportTicketIdRef.current
+    ) {
+      return;
+    }
 
     startTransition(() => {
       setActiveSupportTicket(FetchSupportTicketDetailsData);
