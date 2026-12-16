@@ -334,9 +334,7 @@ export default function PlanGrid({
                     disabled={disabled || locked}
                     onClick={() => onChoose(plan, choice)}
                   >
-                    {actionLabel(choice.action) === "Choose Plan"
-                      ? `Choose ${plan.name}`
-                      : actionLabel(choice.action)}
+                    {actionLabel(choice.action)}
                   </Button>
                 )}
               </div>

@@ -139,6 +139,7 @@ export function CurrentPlanCard({
 
   // The three facts shown in the row below, each with an icon.
   const startDate = credits.start_date ? formatDate(credits.start_date) : "—";
+  // In its grace days the renewal day has passed unpaid: no past date.
   const nextRenewal = grace
     ? "Unpaid"
     : autoRenew && !autoRenew.cancel_at_cycle_end && autoRenew.next_charge_on
