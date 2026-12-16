@@ -747,7 +747,7 @@ function TicketListPanel({
                     })
                   }
                   className={cn(
-                    "h-8 rounded-full border px-3 text-sm transition-colors",
+                    "h-8 rounded-md border px-3 text-sm transition-colors",
                     active
                       ? "border-primary bg-primary/10 font-medium text-primary"
                       : "bg-background text-foreground hover:bg-muted",
@@ -786,7 +786,7 @@ function TicketListPanel({
                     })
                   }
                   className={cn(
-                    "h-8 rounded-full border px-3 text-sm transition-colors",
+                    "h-8 rounded-md border px-3 text-sm transition-colors",
                     active
                       ? "border-primary bg-primary/10 font-medium text-primary"
                       : "bg-background text-foreground hover:bg-muted",
@@ -1877,11 +1877,13 @@ export default function HelpDesk() {
   );
   // In the store rather than here: the left panel counts the tickets of this
   // tab only.
+  // "all" is the tab for every status. It is kept in the same store field, so
+  // it is cast here rather than widening the slice's type.
   const activeQueue = useAppSelector(
     (state) => state.GetSupportTicketsReducer.HelpdeskQueue,
-  );
+  ) as SupportTicketStatus | "all";
   const setActiveQueue = (queue: SupportTicketStatus | "all") =>
-    dispatch(setHelpdeskQueue(queue));
+    dispatch(setHelpdeskQueue(queue as SupportTicketStatus));
   // Back on "Open" next time, as it was when the tab was local to the screen.
   useEffect(
     () => () => {
