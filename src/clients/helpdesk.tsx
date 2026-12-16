@@ -1080,7 +1080,7 @@ function ConversationPanel({
 }) {
   // Send & Resolve by default; a ticket that can't be resolved falls back
   // to a plain Send (see effectiveSendMode).
-  const [selectedSendMode, setSelectedSendMode] = useState<
+  const [selectedSendMode] = useState<
     "reply" | "customer_language" | "reply_and_resolve"
   >("reply_and_resolve");
   const [noteMode, setNoteMode] = useState(false);
@@ -1312,7 +1312,7 @@ function ConversationPanel({
             ).map((option) => (
               <DropdownMenuItem
                 key={option.mode}
-                onSelect={() => setSelectedSendMode(option.mode)}
+                onSelect={() => onSend(option.mode)}
                 className="items-start gap-3 py-2.5"
               >
                 <option.icon className="mt-0.5 size-4" />
@@ -1324,9 +1324,6 @@ function ConversationPanel({
                     </span>
                   ) : null}
                 </span>
-                {option.mode === effectiveSendMode ? (
-                  <IconCheck className="mt-0.5 size-4 text-primary" />
-                ) : null}
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>
