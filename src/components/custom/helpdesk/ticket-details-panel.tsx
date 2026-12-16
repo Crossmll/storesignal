@@ -1516,7 +1516,7 @@ function ActivityPill({ status }: { status: string }) {
 }
 
 const CREATED_BY_LABEL: Record<string, string> = {
-  ai: "AI",
+  ai: "AI Agent",
   agent: "Agent",
   email: "Email",
 };
