@@ -353,7 +353,9 @@ export const FetchSupportTickets = createAsyncThunk<
   SupportTicketsResponse,
   GetSupportTicketsArgs
 >(
-  "Threads",
+  // Its own name: "Threads" was also FetchThreads' name, so each one's
+  // answers were written into the other's state.
+  "FetchSupportTickets",
   async (
     {
       store_code = "",
@@ -1394,6 +1396,10 @@ const SupportTicketsSlice = createSlice({
       FetchSupportTicketsLoading: false,
       FetchSupportTicketsIsSuccess: false,
       FetchSupportTicketsIsError: null as null | string | object | unknown,
+      // The newest list request, and the newest request of any kind (every
+      // answer carries the tab counts): only their answers are kept.
+      FetchSupportTicketsRequestId: null as string | null,
+      FetchSupportTicketsCountsRequestId: null as string | null,
       FetchSupportTicketsListData: {
         count: 0,
         next: null,
@@ -1618,7 +1624,12 @@ const SupportTicketsSlice = createSlice({
         state.FetchSupportTicketFilterCountsState.FetchSupportTicketFilterCountsIsSuccess = false;
       })
       .addCase(FetchSupportTickets.pending, (state, action) => {
+        // Remember the newest requests: answers to older ones are dropped.
+        state.FetchSupportTicketsState.FetchSupportTicketsCountsRequestId =
+          action.meta.requestId;
         if (!action.meta.arg.statusCountsOnly) {
+          state.FetchSupportTicketsState.FetchSupportTicketsRequestId =
+            action.meta.requestId;
           state.FetchSupportTicketsState.FetchSupportTicketsLoading = true;
           state.FetchSupportTicketsState.FetchSupportTicketsIsError = null;
           state.FetchSupportTicketsState.FetchSupportTicketsIsSuccess = false;
@@ -1638,10 +1649,23 @@ const SupportTicketsSlice = createSlice({
         }
       })
       .addCase(FetchSupportTickets.fulfilled, (state, action) => {
+        // Switching tabs fast leaves older requests in flight, and they can
+        // land last: an earlier tab, view or search must not overwrite the
+        // list or the tab counts.
+        const status_counts =
+          action.meta.requestId ===
+          state.FetchSupportTicketsState.FetchSupportTicketsCountsRequestId
+            ? action.payload.status_counts
+            : state.FetchSupportTicketsState.FetchSupportTicketsListData
+                .status_counts;
+
         if (action.meta.arg.statusCountsOnly) {
           state.FetchSupportTicketsState.FetchSupportTicketsListData.status_counts =
-            action.payload.status_counts;
-        } else {
+            status_counts;
+        } else if (
+          action.meta.requestId ===
+          state.FetchSupportTicketsState.FetchSupportTicketsRequestId
+        ) {
           state.FetchSupportTicketsState.FetchSupportTicketsLoading = false;
           state.FetchSupportTicketsState.FetchSupportTicketsIsSuccess = true;
 
@@ -1653,15 +1677,23 @@ const SupportTicketsSlice = createSlice({
                   .results,
                 ...action.payload.results,
               ],
+              status_counts,
             };
           } else {
-            state.FetchSupportTicketsState.FetchSupportTicketsListData =
-              action.payload;
+            state.FetchSupportTicketsState.FetchSupportTicketsListData = {
+              ...action.payload,
+              status_counts,
+            };
           }
         }
       })
       .addCase(FetchSupportTickets.rejected, (state, action) => {
-        if (!action.meta.arg.statusCountsOnly) {
+        // An older request failing must not end the newer one's loading.
+        if (
+          !action.meta.arg.statusCountsOnly &&
+          action.meta.requestId ===
+            state.FetchSupportTicketsState.FetchSupportTicketsRequestId
+        ) {
           state.FetchSupportTicketsState.FetchSupportTicketsLoading = false;
           state.FetchSupportTicketsState.FetchSupportTicketsIsError =
             action.payload;
