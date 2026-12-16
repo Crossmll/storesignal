@@ -98,9 +98,7 @@ export function CurrentPlanCard({
   overview: BillingOverview | null;
   busy: boolean;
   onTurnOff: () => void;
-  /** The plan in force can be bought again to go on (backend: "renew"). */
   canKeep: boolean;
-  /** Keep the current plan (instead of a scheduled change, or after it stops renewing). */
   onKeepPlan: () => void;
 }) {
   if (!credits || !overview) {
@@ -111,13 +109,11 @@ export function CurrentPlanCard({
   const yearly = overview.yearly_plan;
   const scheduled = overview.scheduled_change;
   const grace = overview.grace;
-  // A renewal Razorpay is retrying or gave up on (it restarts once the card
-  // works), or a Shopify plan on hold because the Shopify bill is unpaid.
+
   const failing =
     autoRenew?.status === "pending" || autoRenew?.status === "halted";
   const onShopify = overview.provider === "shopify";
 
-  // Badge: where the renewal stands.
   const status: { label: string; tone: BadgeTone } | null = failing
     ? { label: "Payment Failing", tone: "danger" }
     : autoRenew && !autoRenew.cancel_at_cycle_end
@@ -138,9 +134,8 @@ export function CurrentPlanCard({
         ? "Free"
         : null;
 
-  // The three facts shown in the row below, each with an icon.
   const startDate = credits.start_date ? formatDate(credits.start_date) : "—";
-  // In its grace days the renewal day has passed unpaid: no past date.
+
   const nextRenewal = grace
     ? "Unpaid"
     : autoRenew && !autoRenew.cancel_at_cycle_end && autoRenew.next_charge_on
@@ -150,31 +145,33 @@ export function CurrentPlanCard({
         : credits.plan
           ? "Not renewing"
           : "—";
+
   const endDate = credits.end_date
     ? formatDate(credits.end_date)
     : overview.paid_until
       ? formatDate(overview.paid_until)
       : "—";
-  // A plan that renews, or a change that can still be undone, can be cancelled.
+
   const canCancel = Boolean(
     (autoRenew && !autoRenew.cancel_at_cycle_end) || scheduled?.can_cancel,
   );
 
   return (
     <Card className="desktop:col-span-2">
-      <CardContent className="flex flex-col gap-3 py-4">
+      <CardContent className="flex flex-col gap-4 py-5">
         {/* Plan name, badges and price */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-3">
-            {/* The icon only fits beside the name on wider screens. */}
-            <div className="hidden size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary sm:flex">
+            <div className="hidden size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary sm:flex">
               <IconCrown className="size-5" />
             </div>
-            <div className="flex flex-col gap-1">
+
+            <div className="flex flex-col gap-0.5">
               <div className="flex flex-wrap items-center gap-2">
                 <Typography variant="h4" as="h3">
                   {credits.plan?.name ?? "No Plan"}
                 </Typography>
+
                 {price && (
                   <Typography
                     variant="muted"
@@ -184,6 +181,7 @@ export function CurrentPlanCard({
                     {price}
                   </Typography>
                 )}
+
                 {status && (
                   <Badge
                     className={cn("gap-1", BADGE_TONE_STYLES[status.tone])}
@@ -195,19 +193,9 @@ export function CurrentPlanCard({
                   </Badge>
                 )}
               </div>
-              {!credits.has_quota && (
-                <p className="flex items-center gap-1.5 text-xs text-destructive">
-                  <span
-                    className="size-2 shrink-0 rounded-full bg-destructive"
-                    aria-hidden
-                  />
-                  {credits.plan
-                    ? "Balance used up, so your chat widget is offline. Add balance to turn it back on."
-                    : "Your chat widget is offline. Choose a plan to turn it back on."}
-                </p>
-              )}
             </div>
           </div>
+
           {canCancel && (
             <Button
               variant="ghost"
@@ -222,7 +210,7 @@ export function CurrentPlanCard({
         </div>
 
         {/* Key facts */}
-        <dl className="grid grid-cols-1 gap-2 rounded-lg bg-muted/50 px-3 py-2.5 sm:grid-cols-3 sm:gap-3">
+        <dl className="grid grid-cols-1 gap-2 rounded-xl bg-muted/50 px-4 py-3 sm:grid-cols-3 sm:gap-3">
           <Fact icon={IconCalendar} label="Start Date" value={startDate} />
           <Fact icon={IconRefresh} label="Next Renewal" value={nextRenewal} />
           <Fact icon={IconCalendarEvent} label="End Date" value={endDate} />
@@ -236,6 +224,7 @@ export function CurrentPlanCard({
               : "Online payments are not set up yet. Contact support to change your plan."}
           </Notice>
         )}
+
         {/* Unpaid renewal: the store keeps working until it pauses. */}
         {grace && (
           <Notice tone="danger" icon={IconAlertTriangle}>
@@ -255,9 +244,8 @@ export function CurrentPlanCard({
               </span>
               .
             </span>
+
             {grace.pay_url ? (
-              // -my-1: the 28px button keeps the row one text line tall, so
-              // the text lines up with the icon.
               <Button
                 size="sm"
                 variant="destructive"
@@ -289,6 +277,7 @@ export function CurrentPlanCard({
             )}
           </Notice>
         )}
+
         {/* Stops renewing, nothing booked after it: offer to keep it. */}
         {!grace && !scheduled && canKeep && (
           <Notice tone="warning" icon={IconCalendarEvent}>
@@ -296,6 +285,7 @@ export function CurrentPlanCard({
               {credits.plan?.name} won&apos;t renew. This store pauses on its
               end date.
             </span>
+
             <Button
               variant="link"
               size="sm"
@@ -307,6 +297,7 @@ export function CurrentPlanCard({
             </Button>
           </Notice>
         )}
+
         {scheduled && (
           <Notice tone="info" icon={IconCalendarEvent}>
             <span>
@@ -317,6 +308,7 @@ export function CurrentPlanCard({
               </span>
               . Until then you keep {credits.plan?.name}.
             </span>
+
             {scheduled.can_cancel ? (
               <Button
                 variant="link"
@@ -349,8 +341,10 @@ export function CreditsCard({
   canBuy: boolean;
   onBuyCredits: () => void;
 }) {
-  if (!credits) return <Skeleton className="h-44 rounded-xl" />;
+  if (!credits) return <Skeleton className="h-44 rounded-2xl" />;
+
   const monthly = credits.monthly_credits ?? 0;
+
   // Share of this month's allocation still available (capped for carry-over).
   // Rounded down, so a month with any credits used never shows as full.
   const percent =
@@ -359,19 +353,24 @@ export function CreditsCard({
       : credits.balance > 0
         ? 100
         : 0;
+
   return (
     <Card>
-      <CardContent className="flex flex-1 flex-col gap-3 py-4">
+      <CardContent className="flex flex-1 flex-col gap-4 py-5">
+        {/* AI Balance heading */}
         <div className="flex items-start justify-between gap-3">
           <Typography variant="h4" as="h3">
             AI Balance
           </Typography>
         </div>
+
+        {/* Available balance */}
         <div>
-          <div className="flex items-baseline gap-2">
+          <div className="mt-0.5 flex items-baseline gap-2">
             <Typography variant="h2" as="p" className="tabular-nums">
               {formatMoney(credits.balance, credits.currency)}
             </Typography>
+
             {monthly > 0 && (
               <>
                 <span className="text-sm text-muted-foreground">
@@ -384,16 +383,30 @@ export function CreditsCard({
               </>
             )}
           </div>
+
+          {/* Monthly balance progress */}
           {monthly > 0 && (
-            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-primary/15">
+            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-primary/15">
               <div
                 className="h-full rounded-full bg-primary transition-all"
                 style={{ width: `${percent}%` }}
               />
             </div>
           )}
+
+          {/* Chat widget off: amber warning */}
+          {!credits.has_quota && (
+            <div className="mt-3">
+              <Notice tone="warning" icon={IconAlertTriangle}>
+                {credits.plan
+                  ? "Balance used up, so your chat widget is offline. Add balance to turn it back on."
+                  : "Your chat widget is offline. Choose a plan to turn it back on."}
+              </Notice>
+            </div>
+          )}
         </div>
 
+        {/* Actions */}
         <div className="mt-auto flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
@@ -403,6 +416,7 @@ export function CreditsCard({
           >
             Add Balance
           </Button>
+
           <Button variant="link" size="sm" asChild>
             <Link href="/settings/ai-usage">
               See Usage <IconArrowRight className="size-4" />
