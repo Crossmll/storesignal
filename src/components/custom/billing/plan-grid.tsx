@@ -314,7 +314,7 @@ export default function PlanGrid({
 
               {/* Action */}
               <div className="mt-auto flex flex-col">
-                {custom ? (
+                {contactSales ? (
                   <Button
                     variant="outline"
                     disabled={contacting}
