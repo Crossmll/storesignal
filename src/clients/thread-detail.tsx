@@ -880,14 +880,6 @@ export default function ThreadDetail({ threadId }: { threadId: string }) {
           )}
         </div>
       </ThreadCard>
-      <ThreadResolutionsCard
-        resolutions={resolutions}
-        loading={resolutionsLoading}
-        failed={resolutionsFailed}
-        isOpen={Boolean(details?.is_active)}
-        selectedId={selectedResolution?.id ?? null}
-        onSelect={(id) => selectResolution(id, true)}
-      />
       {hasInsights && (
         <ThreadCard
           title={
@@ -919,6 +911,14 @@ export default function ThreadDetail({ threadId }: { threadId: string }) {
           )}
         </ThreadCard>
       )}
+      <ThreadResolutionsCard
+        resolutions={resolutions}
+        loading={resolutionsLoading}
+        failed={resolutionsFailed}
+        isOpen={Boolean(details?.is_active)}
+        selectedId={selectedResolution?.id ?? null}
+        onSelect={(id) => selectResolution(id, true)}
+      />
     </div>
   );
   const customer = (
