@@ -197,9 +197,19 @@ export function CurrentPlanCard({
                   </Badge>
                 )}
               </div>
+              {!credits.has_quota && (
+                <p className="flex items-center gap-1.5 text-xs text-destructive">
+                  <span
+                    className="size-2 shrink-0 rounded-full bg-destructive"
+                    aria-hidden
+                  />
+                  {credits.plan
+                    ? "Balance used up, so your chat widget is offline. Add balance to turn it back on."
+                    : "Your chat widget is offline. Choose a plan to turn it back on."}
+                </p>
+              )}
             </div>
           </div>
-
           {canCancel && (
             <Button
               variant="ghost"
@@ -395,17 +405,6 @@ export function CreditsCard({
                 className="h-full rounded-full bg-primary transition-all"
                 style={{ width: `${percent}%` }}
               />
-            </div>
-          )}
-
-          {/* Chat widget off: amber warning */}
-          {!credits.has_quota && (
-            <div className="mt-3">
-              <Notice tone="warning" icon={IconAlertTriangle}>
-                {credits.plan
-                  ? "Balance used up, so your chat widget is offline. Add balance to turn it back on."
-                  : "Your chat widget is offline. Choose a plan to turn it back on."}
-              </Notice>
             </div>
           )}
         </div>
