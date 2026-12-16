@@ -83,11 +83,8 @@ export default function PlanGrid({
 }) {
   // One switch for every card, so cards expand and collapse together.
   const [expanded, setExpanded] = useState(false);
-
   const savingPercentage = bestYearlySaving(plans);
-
   const shown = plans.filter((plan) => plan.choices?.[cycle]);
-
   // "Recommended" only helps a store picking its first plan.
   const onPaidPlan = plans.some(
     (plan) =>
@@ -107,10 +104,10 @@ export default function PlanGrid({
             Choose your plan
           </Typography>
 
-          <p className="text-sm font-normal leading-5 text-muted-foreground">
+          <Typography className="text-sm font-normal leading-5 text-muted-foreground">
             A higher plan starts today. A smaller plan starts when your current
-            period ends.
-          </p>
+            plan period ends.
+          </Typography>
         </div>
 
         <Tabs
@@ -158,16 +155,12 @@ export default function PlanGrid({
 
           // Always use the backend-provided selected-cycle price.
           const price = Number(choice.amount);
-
           const yearly = cycle === "yearly";
           const yearlySaving = getYearlySaving(plan);
-
           // Enterprise keeps its original price.
           // Only its action button changes.
           const enterprise = plan.code === ENTERPRISE_PLAN_CODE;
-
           const contactSales = enterprise || choice.action === "contact";
-
           const primary =
             choice.action === "upgrade" ||
             choice.action === "subscribe" ||
@@ -187,7 +180,6 @@ export default function PlanGrid({
             expanded || !hidden
               ? plan.added_features
               : plan.added_features.slice(0, FEATURES_PREVIEW);
-
           return (
             <div
               key={plan.id}
@@ -203,7 +195,7 @@ export default function PlanGrid({
             >
               {/* Recommended badge */}
               {popular && (
-                <span
+                <Badge
                   className={cn(
                     "absolute -top-3 left-6 z-10",
                     "inline-flex h-6 items-center rounded-full",
@@ -212,7 +204,7 @@ export default function PlanGrid({
                   )}
                 >
                   Recommended
-                </span>
+                </Badge>
               )}
 
               {/* Plan heading and description */}
@@ -222,9 +214,9 @@ export default function PlanGrid({
                 </h4>
 
                 {plan.description && (
-                  <p className="mt-1.5 text-sm font-normal leading-5 text-muted-foreground">
+                  <Typography className="mt-1.5 text-sm font-normal leading-5 text-muted-foreground">
                     {plan.description}
-                  </p>
+                  </Typography>
                 )}
               </div>
 
@@ -240,46 +232,26 @@ export default function PlanGrid({
                     / {yearly ? "year" : "month"}
                   </span>
                 </div>
-
-                {/* Monthly selected */}
-                {!yearly && (
-                  <div className="mt-1.5 flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1">
-                    {yearlySaving > 0 && (
-                      <Badge
-                        className={cn(
-                          "rounded-full border-0 px-2 py-0.5",
-                          "text-xs font-semibold",
-                          BADGE_TONE_STYLES.success,
-                        )}
-                      >
-                        Save {formatMoney(yearlySaving, plan.currency)} yearly
-                      </Badge>
-                    )}
-                  </div>
-                )}
-
-                {/* Yearly selected */}
+              <div className="mt-1 text-sm font-normal leading-5 text-muted-foreground">
                 {yearly && (
-                  <div className="mt-1.5 flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="text-sm font-normal leading-5 text-muted-foreground">
-                      {formatMoney(price / 12, plan.currency)} / month
-                    </span>
-
-                    {yearlySaving > 0 && (
-                      <Badge
-                        className={cn(
-                          "rounded-full border-0 px-2 py-0.5",
-                          "text-xs font-semibold",
-                          BADGE_TONE_STYLES.success,
-                        )}
-                      >
-                        Save {formatMoney(yearlySaving, plan.currency)}
-                      </Badge>
-                    )}
-                  </div>
+                  <span className="text-sm font-normal leading-5 text-muted-foreground">
+                    {formatMoney(price / 12, plan.currency)} / month
+                  </span>
                 )}
+                {yearlySaving > 0 &&  (
+                  <Badge 
+                  className={cn(
+                    "rounded-full border-0 px-2 py-0.5",
+                    "text-xs font-semibold",
+                    BADGE_TONE_STYLES.success,
+                )}               
+                >
+                  Save {formatMoney(yearlySaving, plan.currency)}
+                   {yearly ? "" : " yearly"}
+                </Badge>
+                )}
+                </div>
               </div>
-
               {/* Features */}
               <div className="mt-3 flex flex-1 flex-col border-t border-border/70 pt-5">
                 {plan.previous_plan && (
@@ -287,7 +259,6 @@ export default function PlanGrid({
                     Everything in {plan.previous_plan}
                   </p>
                 )}
-
                 <ul className="flex flex-col gap-3">
                   {rows.map((row) => (
                     <li

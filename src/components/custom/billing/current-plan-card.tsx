@@ -139,7 +139,6 @@ export function CurrentPlanCard({
 
   // The three facts shown in the row below, each with an icon.
   const startDate = credits.start_date ? formatDate(credits.start_date) : "—";
-
   const nextRenewal = grace
     ? "Unpaid"
     : autoRenew && !autoRenew.cancel_at_cycle_end && autoRenew.next_charge_on
@@ -235,7 +234,6 @@ export function CurrentPlanCard({
               : "Online payments are not set up yet. Contact support to change your plan."}
           </Notice>
         )}
-
         {/* Unpaid renewal: the store keeps working until it pauses. */}
         {grace && (
           <Notice tone="danger" icon={IconAlertTriangle}>
@@ -255,7 +253,6 @@ export function CurrentPlanCard({
               </span>
               .
             </span>
-
             {grace.pay_url ? (
               // -my-1: the 28px button keeps the row one text line tall, so
               // the text lines up with the icon.
@@ -290,7 +287,6 @@ export function CurrentPlanCard({
             )}
           </Notice>
         )}
-
         {/* Stops renewing, nothing booked after it: offer to keep it. */}
         {!grace && !scheduled && canKeep && (
           <Notice tone="warning" icon={IconCalendarEvent}>
@@ -298,7 +294,6 @@ export function CurrentPlanCard({
               {credits.plan?.name} won&apos;t renew. This store pauses on its
               end date.
             </span>
-
             <Button
               variant="link"
               size="sm"
@@ -310,7 +305,6 @@ export function CurrentPlanCard({
             </Button>
           </Notice>
         )}
-
         {scheduled && (
           <Notice tone="info" icon={IconCalendarEvent}>
             <span>
@@ -321,7 +315,6 @@ export function CurrentPlanCard({
               </span>
               . Until then you keep {credits.plan?.name}.
             </span>
-
             {scheduled.can_cancel ? (
               <Button
                 variant="link"
@@ -355,9 +348,7 @@ export function CreditsCard({
   onBuyCredits: () => void;
 }) {
   if (!credits) return <Skeleton className="h-44 rounded-2xl" />;
-
   const monthly = credits.monthly_credits ?? 0;
-
   // Share of this month's allocation still available (capped for carry-over).
   // Rounded down, so a month with any credits used never shows as full.
   const percent =
@@ -418,7 +409,6 @@ export function CreditsCard({
           >
             Add Balance
           </Button>
-
           <Button variant="link" size="sm" asChild>
             <Link href="/settings/ai-usage">
               See Usage <IconArrowRight className="size-4" />
