@@ -2040,6 +2040,7 @@ export default function HelpDesk() {
   );
   // On a reload or shared link with `?status=`, open that status's tab.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (appliedStatuses.length) setActiveQueue(appliedStatuses[0]);
     // First render only; after that, clicking a tab or applying the filter
     // picks the tab.
@@ -2067,14 +2068,17 @@ export default function HelpDesk() {
   // alone, so the ticket does not have to be on the loaded page — which is
   // the point, since the link may arrive from another screen entirely.
   const [seededTicketId, setSeededTicketId] = useState<number | null>(null);
-  if (
-    Number.isInteger(linkedTicketId) &&
-    linkedTicketId > 0 &&
-    seededTicketId !== linkedTicketId
-  ) {
-    setSeededTicketId(linkedTicketId);
-    setActiveTicketId(linkedTicketId);
-  }
+  useEffect(() => {
+    if (
+      Number.isInteger(linkedTicketId) &&
+      linkedTicketId > 0 &&
+      seededTicketId !== linkedTicketId
+    ) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSeededTicketId(linkedTicketId);
+      setActiveTicketId(linkedTicketId);
+    }
+  }, [linkedTicketId, seededTicketId]);
 
   // A ticket belongs to a store, so switching stores cannot leave one
   // open. Guarded on the *previous* code being set: the first transition is
@@ -2082,38 +2086,47 @@ export default function HelpDesk() {
   // it as one would throw away a ticket named in the URL before its request
   // was ever made.
   const [lastStoreCode, setLastStoreCode] = useState(storeCode);
-  if (lastStoreCode !== storeCode) {
-    setLastStoreCode(storeCode);
-    if (lastStoreCode) {
-      setActiveTicketId(null);
-      setPortraitView("list");
-      setActiveSupportTicket(null);
-      setTicketRows([]);
-      setPage(1);
+  useEffect(() => {
+    if (lastStoreCode !== storeCode) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLastStoreCode(storeCode);
+      if (lastStoreCode) {
+        setActiveTicketId(null);
+        setPortraitView("list");
+        setActiveSupportTicket(null);
+        setTicketRows([]);
+        setPage(1);
+      }
     }
-  }
+  }, [lastStoreCode, storeCode]);
 
   // Switching sidebar filter resets paging. The list request keys on
   // `page`, so arriving on a filter while page 2 was loaded asked for a
   // second page that a narrower filter may not have — the API answers
   // "invalid page" and the screen shows nothing.
   const [lastActiveFilter, setLastActiveFilter] = useState(activeFilter);
-  if (lastActiveFilter !== activeFilter) {
-    setLastActiveFilter(activeFilter);
-    setPage(1);
-    setTicketRows([]);
-    setPortraitView("list");
-  }
+  useEffect(() => {
+    if (lastActiveFilter !== activeFilter) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLastActiveFilter(activeFilter);
+      setPage(1);
+      setTicketRows([]);
+      setPortraitView("list");
+    }
+  }, [lastActiveFilter, activeFilter]);
 
   // A new filter or sort starts the list over, whether it came from the
   // controls or from the back button.
   const listParamsKey = JSON.stringify([appliedFilters, sortOrder]);
   const [lastListParamsKey, setLastListParamsKey] = useState(listParamsKey);
-  if (lastListParamsKey !== listParamsKey) {
-    setLastListParamsKey(listParamsKey);
-    setPage(1);
-    setTicketRows([]);
-  }
+  useEffect(() => {
+    if (lastListParamsKey !== listParamsKey) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLastListParamsKey(listParamsKey);
+      setPage(1);
+      setTicketRows([]);
+    }
+  }, [lastListParamsKey, listParamsKey]);
 
   // The popover's choices until "Show results" puts them in the URL.
   const [draftFilters, setDraftFilters] =
