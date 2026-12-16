@@ -97,11 +97,11 @@ export function CurrentPlanCard({
   credits: CreditStatus | null;
   overview: BillingOverview | null;
   busy: boolean;
-  /** The plan in force can be bought again to go on (backend: "renew"). */
   onTurnOff: () => void;
+  /** The plan in force can be bought again to go on (backend: "renew"). */
   canKeep: boolean;
-  onKeepPlan: () => void;
   /** Keep the current plan (instead of a scheduled change, or after it stops renewing). */
+  onKeepPlan: () => void;
 }) {
   if (!credits || !overview) {
     return <Skeleton className="h-44 rounded-xl desktop:col-span-2" />;
@@ -136,6 +136,8 @@ export function CurrentPlanCard({
       : credits.is_free
         ? "Free"
         : null;
+  
+  // The three facts shown in the row below, each with an icon.
   const startDate = credits.start_date ? formatDate(credits.start_date) : "—";
 
   const nextRenewal = grace
