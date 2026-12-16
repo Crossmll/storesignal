@@ -136,7 +136,7 @@ export function CurrentPlanCard({
       : credits.is_free
         ? "Free"
         : null;
-  
+
   // The three facts shown in the row below, each with an icon.
   const startDate = credits.start_date ? formatDate(credits.start_date) : "—";
 
