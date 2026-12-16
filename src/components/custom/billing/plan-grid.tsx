@@ -172,18 +172,15 @@ export default function PlanGrid({
             choice.action === "upgrade" ||
             choice.action === "subscribe" ||
             choice.action === "switch";
-
+          // "Active" (renew included) and "Currently Not Available" can't be
+          // clicked; a plan that stops renewing is kept from the plan card.
           const locked =
             choice.action === "current" ||
             choice.action === "renew" ||
             choice.action === "unavailable";
-
           const popular = plan.code === POPULAR_PLAN_CODE && !onPaidPlan;
-
           const filled = onPaidPlan ? primary : popular && primary;
-
           const extra = plan.added_features.length - FEATURES_PREVIEW;
-
           const hidden = extra > 1 ? extra : 0;
 
           const rows =

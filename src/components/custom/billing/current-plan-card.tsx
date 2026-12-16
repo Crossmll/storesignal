@@ -100,8 +100,9 @@ export function CurrentPlanCard({
   /** The plan in force can be bought again to go on (backend: "renew"). */
   onTurnOff: () => void;
   canKeep: boolean;
-  /** Keep the current plan (instead of a scheduled change, or after it stops renewing). */
   onKeepPlan: () => void;
+  /** Keep the current plan (instead of a scheduled change, or after it stops renewing). */
+  
 }) {
   if (!credits || !overview) {
     return <Skeleton className="h-44 rounded-xl desktop:col-span-2" />;
@@ -111,13 +112,12 @@ export function CurrentPlanCard({
   const yearly = overview.yearly_plan;
   const scheduled = overview.scheduled_change;
   const grace = overview.grace;
-
   // A renewal Razorpay is retrying or gave up on (it restarts once the card
   // works), or a Shopify plan on hold because the Shopify bill is unpaid.
   const failing =
     autoRenew?.status === "pending" || autoRenew?.status === "halted";
   const onShopify = overview.provider === "shopify";
-
+  // Badge: where the renewal stands.
   const status: { label: string; tone: BadgeTone } | null = failing
     ? { label: "Payment Failing", tone: "danger" }
     : autoRenew && !autoRenew.cancel_at_cycle_end
@@ -137,7 +137,6 @@ export function CurrentPlanCard({
       : credits.is_free
         ? "Free"
         : null;
-
   const startDate = credits.start_date ? formatDate(credits.start_date) : "—";
 
   const nextRenewal = grace
@@ -149,13 +148,12 @@ export function CurrentPlanCard({
         : credits.plan
           ? "Not renewing"
           : "—";
-
   const endDate = credits.end_date
     ? formatDate(credits.end_date)
     : overview.paid_until
       ? formatDate(overview.paid_until)
       : "—";
-
+    // A plan that renews, or a change that can still be undone, can be cancelled.
   const canCancel = Boolean(
     (autoRenew && !autoRenew.cancel_at_cycle_end) || scheduled?.can_cancel,
   );
@@ -175,7 +173,6 @@ export function CurrentPlanCard({
                 <Typography variant="h4" as="h3">
                   {credits.plan?.name ?? "No Plan"}
                 </Typography>
-
                 {price && (
                   <Typography
                     variant="muted"
@@ -185,7 +182,6 @@ export function CurrentPlanCard({
                     {price}
                   </Typography>
                 )}
-
                 {status && (
                   <Badge
                     className={cn("gap-1", BADGE_TONE_STYLES[status.tone])}
@@ -260,6 +256,8 @@ export function CurrentPlanCard({
             </span>
 
             {grace.pay_url ? (
+              // -my-1: the 28px button keeps the row one text line tall, so
+              // the text lines up with the icon.
               <Button
                 size="sm"
                 variant="destructive"
