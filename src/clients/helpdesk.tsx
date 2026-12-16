@@ -727,7 +727,7 @@ function TicketListPanel({
                     })
                   }
                   className={cn(
-                    "h-8 rounded-full border px-3 text-sm transition-colors",
+                    "h-8 rounded-md border px-3 text-sm transition-colors",
                     active
                       ? "border-primary bg-primary/10 font-medium text-primary"
                       : "bg-background text-foreground hover:bg-muted",
@@ -766,7 +766,7 @@ function TicketListPanel({
                     })
                   }
                   className={cn(
-                    "h-8 rounded-full border px-3 text-sm transition-colors",
+                    "h-8 rounded-md border px-3 text-sm transition-colors",
                     active
                       ? "border-primary bg-primary/10 font-medium text-primary"
                       : "bg-background text-foreground hover:bg-muted",
@@ -944,7 +944,7 @@ function TicketListPanel({
                 aria-pressed={active}
                 onClick={() => !active && onQueueChange(queue.key)}
                 className={cn(
-                  "flex h-9 min-w-0 flex-auto items-center justify-center gap-1 rounded-full border px-2 text-[13px] whitespace-nowrap",
+                  "flex h-9 min-w-0 flex-auto items-center justify-center gap-1 rounded-md border px-2 text-[13px] whitespace-nowrap",
                   active
                     ? "border-primary bg-primary font-medium text-primary-foreground"
                     : "bg-background text-foreground",

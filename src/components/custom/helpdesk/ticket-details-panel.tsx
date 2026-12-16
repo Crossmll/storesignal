@@ -436,7 +436,7 @@ function TagsSection({
         {ticket.tags.map((tag) => (
           <span
             key={tag.id}
-            className="inline-flex max-w-full items-center gap-1 rounded-full bg-sky-100 px-3 py-1 text-sm text-sky-800 dark:bg-sky-500/15 dark:text-sky-300"
+            className="inline-flex max-w-full items-center gap-1 rounded-md bg-sky-100 px-3 py-1 text-sm text-sky-800 dark:bg-sky-500/15 dark:text-sky-300"
           >
             <span className="truncate">{tag.name}</span>
             {removable && tag.id ? (
