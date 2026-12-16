@@ -241,13 +241,14 @@ export type JourneyEvent =
       type: "chat";
       at: string;
       thread_id: string;
-      title: string;
+      /** The shopper's first message: the backend leaves out chats they never wrote in. */
+      message: string;
       is_active: boolean;
     }
   | {
+      /** A chip the shopper tapped; chips we only showed are not their activity. */
       type: "suggestion";
       at: string;
-      event_type: "shown" | "clicked";
       suggestion: string;
       surface: string;
     }

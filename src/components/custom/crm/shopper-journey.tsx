@@ -9,13 +9,13 @@ import {
   IconCreditCard,
   IconExternalLink,
   IconEye,
+  IconHandClick,
   IconMessageChatbot,
   IconPhoto,
   IconRepeat,
   IconSearch,
   IconShoppingBag,
   IconShoppingCart,
-  IconSpeakerphone,
   type Icon,
 } from "@tabler/icons-react";
 
@@ -271,13 +271,13 @@ function eventText(event: JourneyEvent): {
       return {
         icon: IconMessageChatbot,
         title: "Started A Chat",
-        detail: event.title,
+        detail: event.message,
         href: getThreadHref(event.thread_id, event.is_active),
       };
     case "suggestion":
       return {
-        icon: IconSpeakerphone,
-        title: `Proactive Message ${event.event_type === "clicked" ? "Clicked" : "Shown"}`,
+        icon: IconHandClick,
+        title: "Tapped Suggestion",
         detail: [
           event.suggestion,
           event.surface ? `on ${capitalizeText(event.surface)}` : null,
@@ -399,7 +399,7 @@ const EVENT_ROWS: { type: JourneyEvent["type"]; label: string; icon: Icon }[] =
   [
     { type: "page_view", label: "Page Views", icon: IconEye },
     { type: "search", label: "Searches", icon: IconSearch },
-    { type: "suggestion", label: "Pop-Ups", icon: IconSpeakerphone },
+    { type: "suggestion", label: "Suggestions", icon: IconHandClick },
     { type: "chat", label: "Chats", icon: IconMessageChatbot },
     { type: "cart_change", label: "Cart", icon: IconShoppingCart },
     { type: "checkout_step", label: "Checkout", icon: IconCreditCard },
