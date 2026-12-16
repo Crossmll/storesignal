@@ -895,7 +895,7 @@ export default function ThreadDetail({ threadId }: { threadId: string }) {
               <span>Suggested Actions</span>
               {actions.length > 0 && (
                 <span className="text-sm font-normal text-muted-foreground">
-                  {actions.length} Actions
+                  {actions.length} {actions.length === 1 ? "Action" : "Actions"}
                 </span>
               )}
             </div>
@@ -906,7 +906,7 @@ export default function ThreadDetail({ threadId }: { threadId: string }) {
               {actions.map((action, index) => (
                 <div
                   key={index}
-                  className="border-b p-5 text-sm font-semibold last:border-b-0"
+                  className="border-b px-5 py-5 text-sm leading-5 text-muted-foreground last:border-b-0"
                 >
                   {action}
                 </div>
