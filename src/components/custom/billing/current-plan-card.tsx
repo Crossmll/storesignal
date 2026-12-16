@@ -102,7 +102,6 @@ export function CurrentPlanCard({
   canKeep: boolean;
   onKeepPlan: () => void;
   /** Keep the current plan (instead of a scheduled change, or after it stops renewing). */
-  
 }) {
   if (!credits || !overview) {
     return <Skeleton className="h-44 rounded-xl desktop:col-span-2" />;
@@ -153,7 +152,7 @@ export function CurrentPlanCard({
     : overview.paid_until
       ? formatDate(overview.paid_until)
       : "—";
-    // A plan that renews, or a change that can still be undone, can be cancelled.
+  // A plan that renews, or a change that can still be undone, can be cancelled.
   const canCancel = Boolean(
     (autoRenew && !autoRenew.cancel_at_cycle_end) || scheduled?.can_cancel,
   );
