@@ -750,7 +750,7 @@ function TicketListPanel({
                     })
                   }
                   className={cn(
-                    "h-8 rounded-full border px-3 text-sm transition-colors",
+                    "h-8 rounded-md border px-3 text-sm transition-colors",
                     active
                       ? "border-primary bg-primary/10 font-medium text-primary"
                       : "bg-background text-foreground hover:bg-muted",
@@ -789,7 +789,7 @@ function TicketListPanel({
                     })
                   }
                   className={cn(
-                    "h-8 rounded-full border px-3 text-sm transition-colors",
+                    "h-8 rounded-md border px-3 text-sm transition-colors",
                     active
                       ? "border-primary bg-primary/10 font-medium text-primary"
                       : "bg-background text-foreground hover:bg-muted",
@@ -967,7 +967,7 @@ function TicketListPanel({
                 aria-pressed={active}
                 onClick={() => !active && onQueueChange(queue.key)}
                 className={cn(
-                  "flex h-9 min-w-0 flex-auto items-center justify-center gap-1 rounded-full border px-2 text-[13px] whitespace-nowrap",
+                  "flex h-9 min-w-0 flex-auto items-center justify-center gap-1 rounded-md border px-2 text-[13px] whitespace-nowrap",
                   active
                     ? "border-primary bg-primary font-medium text-primary-foreground"
                     : "bg-background text-foreground",
@@ -1335,7 +1335,11 @@ function ConversationPanel({
             ).map((option) => (
               <DropdownMenuItem
                 key={option.mode}
-                onSelect={() => setSelectedSendMode(option.mode)}
+                onSelect={() => {
+                  // The main button now shows this option, and it sends at once.
+                  setSelectedSendMode(option.mode);
+                  onSend(option.mode);
+                }}
                 className="items-start gap-3 py-2.5"
               >
                 <option.icon className="mt-0.5 size-4" />
