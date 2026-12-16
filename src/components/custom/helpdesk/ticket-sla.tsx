@@ -14,7 +14,6 @@ import {
   formatMinutes,
   SLA_TARGET_LABELS,
   slaBreachLabel,
-  slaDueLabel,
   slaNearestBreach,
   type SlaBreach,
 } from "@/lib/sla";
@@ -61,21 +60,17 @@ export function TicketSla({
 }
 
 /**
- * A small red mark for a ticket row whose SLA has been missed; before that,
- * "Due in 5m". Renders nothing for a ticket with no SLA or all targets met.
+ * A small red mark for a ticket row whose SLA has been missed. Renders nothing
+ * otherwise, so the row stays quiet until it matters.
  */
 export function TicketSlaIndicator({
   sla,
 }: {
   sla: SupportTicketSla | null | undefined;
 }) {
-  const now = useNow(1000);
+  const now = useNow();
   const breach = slaNearestBreach(sla, now);
-  if (!breach) {
-    const due = slaDueLabel(sla, now);
-    // The "·" keeps it apart from the row's time after it ("Due in 1m · 1m").
-    return due ? <span className="whitespace-nowrap">{due} ·</span> : null;
-  }
+  if (!breach) return null;
 
   return (
     <Tooltip>
