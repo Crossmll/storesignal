@@ -1442,7 +1442,7 @@ function CustomerTab({
         title="Other Tickets"
         aside={
           otherOpen > 0 ? (
-            <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+            <span className="rounded-md bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
               {otherOpen} Open
             </span>
           ) : null
@@ -1671,7 +1671,7 @@ function PanelTabs({
               ) : null}
               {tab.label}
               {tab.value === "activity" && props.activity.length > 0 ? (
-                <span className="rounded-full bg-primary/10 px-1.5 text-xs font-semibold text-primary">
+                <span className="rounded-md bg-primary/10 px-1.5 text-xs font-semibold text-primary">
                   {props.activity.length}
                 </span>
               ) : null}

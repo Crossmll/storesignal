@@ -21,7 +21,7 @@ const BAR_COLORS: Partial<Record<BadgeTone, string>> = {
 };
 
 const chipClassName =
-  "inline-flex w-fit items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold";
+  "inline-flex w-fit items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold";
 
 /**
  * How well the knowledge answers the customer questions of one category over

@@ -1173,7 +1173,7 @@ export default function ThreadDetail({ threadId }: { threadId: string }) {
             >
               AI Insights{" "}
               {improvements.length ? (
-                <span className="rounded-full bg-red-100 px-1.5 text-xs text-red-700">
+                <span className="rounded-md bg-red-100 px-1.5 text-xs text-red-700">
                   {improvements.length}
                 </span>
               ) : null}

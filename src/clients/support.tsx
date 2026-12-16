@@ -124,7 +124,7 @@ import { useSession } from "next-auth/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { toast } from "sonner";
-import { firstMessage } from "@/lib/form-errors";
+import { extractErrorMessage } from "@/lib/form-errors";
 import {
   ACTIVE_FILTER_STYLE,
   ENDPOINTS,
@@ -1957,7 +1957,7 @@ export default function Support() {
       setComposerMessage("");
     } catch (error) {
       const data = (error as { data?: { message?: unknown } } | null)?.data;
-      const fieldMessage = firstMessage(data?.message);
+      const fieldMessage = extractErrorMessage(data?.message);
       if (fieldMessage) {
         setNoteError({
           threadId: activeThreadId,
