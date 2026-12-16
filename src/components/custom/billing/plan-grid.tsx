@@ -184,7 +184,7 @@ export default function PlanGrid({
             <div
               key={plan.id}
               className={cn(
-                "relative flex h-full min-w-0 flex-col rounded-2xl bg-card p-6",
+                "relative flex h-full min-w-0 flex-col rounded-2xl bg-card p-5",
                 "border border-border/70 shadow-sm",
                 "transition-all duration-200",
                 "hover:-translate-y-0.5 hover:shadow-md",
@@ -208,7 +208,7 @@ export default function PlanGrid({
               )}
 
               {/* Plan heading and description */}
-              <div className="min-h-[76px]">
+              <div className="min-h-[64px]">
                 <h4 className="text-lg font-semibold leading-6 tracking-tight text-foreground">
                   {plan.name}
                 </h4>
@@ -221,36 +221,25 @@ export default function PlanGrid({
               </div>
 
               {/* Pricing */}
-              <div className="mt-4 min-h-[100px]">
-                {/* Main price: always the actual selected-cycle price */}
-                <div className="flex flex-wrap items-baseline gap-1.5">
-                  <span className="text-[40px] font-bold leading-[46px] tracking-tight text-foreground tabular-nums">
-                    {formatMoney(price, plan.currency)}
-                  </span>
+              <div className="mt-2 min-h-[46px]">
+                {enterprise ? (
+                  <Typography className="text-[40px] font-bold leading-[46px] tracking-tight text-foreground tabular-nums">
+                    Custom
+                  </Typography>
+                ) : (
+                  <>
+                    {/* Main price: always the actual selected-cycle price */}
+                    <div className="flex flex-wrap items-baseline gap-1.5">
+                      <span className="text-[40px] font-bold leading-[46px] tracking-tight text-foreground tabular-nums">
+                        {formatMoney(price, plan.currency)}
+                      </span>
 
-                  <span className="text-sm font-normal text-muted-foreground">
-                    / {yearly ? "year" : "month"}
-                  </span>
-                </div>
-                <div className="mt-1 text-sm font-normal leading-5 text-muted-foreground">
-                  {yearly && (
-                    <span className="text-sm font-normal leading-5 text-muted-foreground">
-                      {formatMoney(price / 12, plan.currency)} / month
-                    </span>
-                  )}
-                  {yearlySaving > 0 && (
-                    <Badge
-                      className={cn(
-                        "rounded-full border-0 px-2 py-0.5",
-                        "text-xs font-semibold",
-                        BADGE_TONE_STYLES.success,
-                      )}
-                    >
-                      Save {formatMoney(yearlySaving, plan.currency)}
-                      {yearly ? "" : " yearly"}
-                    </Badge>
-                  )}
-                </div>
+                      <span className="text-sm font-normal text-muted-foreground">
+                        / {yearly ? "year" : "month"}
+                      </span>
+                    </div>
+                  </>
+                )}
               </div>
               {/* Features */}
               <div className="mt-3 flex flex-1 flex-col border-t border-border/70 pt-5">
