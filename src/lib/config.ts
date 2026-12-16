@@ -340,6 +340,16 @@ export const ENDPOINTS = {
     createAPIUrl("/chat/customers/summary/", "django"),
   fetchCustomerDetails: (customerId: number) =>
     createAPIUrl(`/chat/customers/${customerId}/`, "django"),
+  // SA-677: a shopper's tracked visits (paged, newest first) and the
+  // numbers, product interest and chat insights drawn from them. The
+  // shopper is a customer, or a guest browser ("visitors").
+  fetchShopperJourney: (kind: "customers" | "visitors", id: string) =>
+    createAPIUrl(`/chat/${kind}/${id}/journey/`, "django"),
+  fetchShopperJourneySummary: (kind: "customers" | "visitors", id: string) =>
+    createAPIUrl(`/chat/${kind}/${id}/journey/summary/`, "django"),
+  // Guest browsers not linked to a customer (page / limit, like Customers).
+  fetchGuests: () => createAPIUrl("/chat/visitors/", "django"),
+  fetchGuestSummary: () => createAPIUrl("/chat/visitors/summary/", "django"),
   // POST — create a shopper from just an email, so a guest ticket can be
   // attached to a real record and filled in later from Catalog.
   // NOTE: pending confirmation from the backend team.

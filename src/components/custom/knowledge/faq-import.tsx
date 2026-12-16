@@ -33,6 +33,7 @@ import {
   faqQuestionProblem,
   normalizeQuestion,
 } from "@/lib/faq-validation";
+import { extractErrorMessage } from "@/lib/form-errors";
 import { cn, randomId } from "@/lib/utils";
 
 /** One question and answer on the Add Knowledge screen. */
@@ -302,9 +303,6 @@ export function FaqImportStart({
   );
 }
 
-const firstMessage = (value: unknown): string | undefined =>
-  Array.isArray(value) ? String(value[0] ?? "") || undefined : undefined;
-
 /**
  * For each row, the index of the earlier row with the same question, or
  * undefined when it is the first of its question (or has none).
@@ -336,14 +334,17 @@ function rowProblems(
       (sameAs !== undefined
         ? `Same question as row ${sameAs + 1}.`
         : undefined) ??
-      firstMessage(serverError?.question),
+      extractErrorMessage(serverError?.question) ??
+      undefined,
     answerError:
-      faqAnswerProblem(row.answer) ?? firstMessage(serverError?.answer),
+      faqAnswerProblem(row.answer) ??
+      extractErrorMessage(serverError?.answer) ??
+      undefined,
     categoryError: row.unknownCategory
       ? `“${row.unknownCategory}” isn't a category.`
       : row.categories.length === 0 && defaultCategories.length === 0
         ? "Choose a category."
-        : undefined,
+        : (extractErrorMessage(serverError?.knowledge_categories) ?? undefined),
   };
 }
 

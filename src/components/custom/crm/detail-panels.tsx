@@ -35,14 +35,16 @@ export function activityTime(value: string) {
 export function TonePill({
   tone,
   children,
+  className,
 }: {
   tone: BadgeTone;
   children: React.ReactNode;
+  className?: string;
 }) {
   return (
     <Badge
       variant="outline"
-      className={cn("font-normal", BADGE_TONE_STYLES[tone])}
+      className={cn("font-normal", BADGE_TONE_STYLES[tone], className)}
     >
       {children}
     </Badge>
