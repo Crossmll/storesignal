@@ -213,7 +213,11 @@ export function DateRangePicker({
         <Button
           variant="outline"
           size="sm"
-          className={cn((from || to) && ACTIVE_FILTER_STYLE, className)}
+          className={cn(
+            "font-normal",
+            (from || to) && ACTIVE_FILTER_STYLE,
+            className,
+          )}
         >
           <IconCalendar />
           {label}
