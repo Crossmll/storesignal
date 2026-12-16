@@ -245,7 +245,7 @@ export function PlanSummaryCard({
   let facts: (string | null)[];
   if (noPlan) {
     lead = "Your chat widget is offline.";
-    facts = ["Shoppers can't chat with your AI until you choose a plan."];
+    facts = ["Choose a plan to turn it back on."];
   } else if (attention.reason === "credits") {
     lead = `Only ${attention.credits_left_percent}% of balance left`;
     facts = [
@@ -268,6 +268,11 @@ export function PlanSummaryCard({
   }
   const factLine = facts.filter(Boolean).join(" · ");
 
+  // Show only when: (a) balance is low, (b) plan is about to expire, (c) no plan.
+  const lowBalance = attention.reason === "credits";
+  const expiring =
+    attention.reason === "expiry" || (onTrial && attention.level > 0);
+  if (!noPlan && !lowBalance && !expiring) return null;
   // The one action, named for what fixes it.
   const action =
     noPlan || onTrial
