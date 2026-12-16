@@ -232,24 +232,24 @@ export default function PlanGrid({
                     / {yearly ? "year" : "month"}
                   </span>
                 </div>
-              <div className="mt-1 text-sm font-normal leading-5 text-muted-foreground">
-                {yearly && (
-                  <span className="text-sm font-normal leading-5 text-muted-foreground">
-                    {formatMoney(price / 12, plan.currency)} / month
-                  </span>
-                )}
-                {yearlySaving > 0 &&  (
-                  <Badge 
-                  className={cn(
-                    "rounded-full border-0 px-2 py-0.5",
-                    "text-xs font-semibold",
-                    BADGE_TONE_STYLES.success,
-                )}               
-                >
-                  Save {formatMoney(yearlySaving, plan.currency)}
-                   {yearly ? "" : " yearly"}
-                </Badge>
-                )}
+                <div className="mt-1 text-sm font-normal leading-5 text-muted-foreground">
+                  {yearly && (
+                    <span className="text-sm font-normal leading-5 text-muted-foreground">
+                      {formatMoney(price / 12, plan.currency)} / month
+                    </span>
+                  )}
+                  {yearlySaving > 0 && (
+                    <Badge
+                      className={cn(
+                        "rounded-full border-0 px-2 py-0.5",
+                        "text-xs font-semibold",
+                        BADGE_TONE_STYLES.success,
+                      )}
+                    >
+                      Save {formatMoney(yearlySaving, plan.currency)}
+                      {yearly ? "" : " yearly"}
+                    </Badge>
+                  )}
                 </div>
               </div>
               {/* Features */}
