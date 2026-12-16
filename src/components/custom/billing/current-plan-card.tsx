@@ -97,8 +97,10 @@ export function CurrentPlanCard({
   credits: CreditStatus | null;
   overview: BillingOverview | null;
   busy: boolean;
+  /** The plan in force can be bought again to go on (backend: "renew"). */
   onTurnOff: () => void;
   canKeep: boolean;
+  /** Keep the current plan (instead of a scheduled change, or after it stops renewing). */
   onKeepPlan: () => void;
 }) {
   if (!credits || !overview) {
@@ -110,6 +112,8 @@ export function CurrentPlanCard({
   const scheduled = overview.scheduled_change;
   const grace = overview.grace;
 
+  // A renewal Razorpay is retrying or gave up on (it restarts once the card
+  // works), or a Shopify plan on hold because the Shopify bill is unpaid.
   const failing =
     autoRenew?.status === "pending" || autoRenew?.status === "halted";
   const onShopify = overview.provider === "shopify";
