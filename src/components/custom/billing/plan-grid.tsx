@@ -43,6 +43,7 @@ function bestYearlySaving(plans: BillingPlan[]) {
  * starts come from the backend; this only draws them.
  */
 export default function PlanGrid({
+  description = "A higher plan starts today. A smaller plan starts when your current plan period ends.",
   plans,
   isLoading,
   cycle,
@@ -52,6 +53,8 @@ export default function PlanGrid({
   onContact,
   contacting,
 }: {
+  /** The line under the heading (onboarding has its own). */
+  description?: string;
   plans: BillingPlan[];
   isLoading: boolean;
   cycle: Cycle;
@@ -89,6 +92,11 @@ export default function PlanGrid({
           <Typography variant="muted">
             A higher plan starts today. A smaller plan starts when your current
             plan&apos;s paid period ends.
+            Choose Your Plan
+          </Typography>
+
+          <Typography className="text-sm font-normal leading-5 text-muted-foreground">
+            {description}
           </Typography>
         </div>
         <Tabs
@@ -126,7 +134,8 @@ export default function PlanGrid({
           const primary =
             choice.action === "upgrade" ||
             choice.action === "subscribe" ||
-            choice.action === "switch";
+            choice.action === "switch" ||
+            choice.action === "activate";
           // "Active" (renew included) and "Currently Not Available" can't be
           // clicked; a plan that stops renewing is kept from the plan card.
           const locked =
@@ -149,6 +158,13 @@ export default function PlanGrid({
                 "relative flex flex-col gap-4 rounded-xl bg-card p-5 shadow-xs ring-1 ring-foreground/10",
                 popular && "ring-2 ring-primary shadow-md",
                 choice.is_current && "ring-2 ring-primary",
+                "relative flex h-full min-w-0 flex-col rounded-2xl bg-card p-5",
+                "border border-border/70 shadow-sm",
+                "transition-all duration-200",
+                "hover:-translate-y-0.5 hover:shadow-md",
+                popular &&
+                  "border-2 border-primary shadow-[0_8px_24px_rgba(124,58,237,0.10)]",
+                choice.is_current && "border-2 border-primary",
               )}
             >
               {popular && (
@@ -162,6 +178,15 @@ export default function PlanGrid({
                 <div className="min-w-0">
                   <Typography variant="h6" as="h4">
                     {plan.name}
+              {/* Plan heading and description */}
+              <div className="min-h-[64px]">
+                <h4 className="text-lg font-semibold leading-6 tracking-tight text-foreground">
+                  {plan.name}
+                </h4>
+
+                {plan.description && (
+                  <Typography className="mt-1.5 text-sm font-normal leading-5 text-muted-foreground">
+                    {plan.description}
                   </Typography>
                   {plan.description && (
                     <Typography variant="caption" as="p">
@@ -193,6 +218,25 @@ export default function PlanGrid({
                             : ""
                         }`}
                   </Typography>
+              {/* Pricing */}
+              <div className="mt-2 min-h-[46px]">
+                {enterprise ? (
+                  <Typography className="text-[40px] font-bold leading-[46px] tracking-tight text-foreground tabular-nums">
+                    Custom
+                  </Typography>
+                ) : (
+                  <>
+                    {/* Main price: always the actual selected-cycle price */}
+                    <div className="flex flex-wrap items-baseline gap-1.5">
+                      <span className="text-[40px] font-bold leading-[46px] tracking-tight text-foreground tabular-nums">
+                        {formatMoney(price, plan.currency)}
+                      </span>
+
+                      <span className="text-sm font-normal text-muted-foreground">
+                        / {yearly ? "year" : "month"}
+                      </span>
+                    </div>
+                  </>
                 )}
               </div>
 
@@ -271,6 +315,9 @@ export default function PlanGrid({
                     onClick={() => onChoose(plan, choice)}
                   >
                     {actionLabel(choice.action)}
+                    {choice.free_trial && choice.trial_days > 0
+                      ? "Start Free Trial"
+                      : actionLabel(choice.action, plan.name)}
                   </Button>
                 )}
               </div>

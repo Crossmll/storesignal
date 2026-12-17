@@ -27,7 +27,6 @@ import {
 } from "@/components/ui/empty";
 import { goBackOr } from "@/lib/utils";
 import {
-  FetchShopperJourney,
   FetchShopperJourneySummary,
   type Shopper,
 } from "@/redux/api-slice/customer-slice";
@@ -59,7 +58,6 @@ export default function GuestDetail({ guestId }: { guestId: string }) {
 
   useEffect(() => {
     if (!storeCode) return;
-    dispatch(FetchShopperJourney({ storeCode, shopper }));
     dispatch(FetchShopperJourneySummary({ storeCode, shopper }));
   }, [dispatch, storeCode, shopper]);
 

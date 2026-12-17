@@ -1516,6 +1516,11 @@ const CREATED_BY_LABEL: Record<string, string> = {
   email: "Email",
 };
 
+// Who changed a status when no person did: the audit record's source.
+const STATUS_SOURCE_LABEL: Record<string, string> = {
+  auto_close: "Auto-close",
+};
+
 function ActivityTab({
   activity,
   activityLoading,
@@ -1538,7 +1543,9 @@ function ActivityTab({
           item.actor ??
           (item.type === "created" && item.to_value
             ? (CREATED_BY_LABEL[item.to_value] ?? capitalizeText(item.to_value))
-            : null);
+            : item.type === "status_changed" && item.source
+              ? (STATUS_SOURCE_LABEL[item.source] ?? null)
+              : null);
         const icon =
           item.type === "created" ? (
             <IconPlus className="size-3.5 text-primary" />

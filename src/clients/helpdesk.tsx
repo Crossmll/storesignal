@@ -1152,7 +1152,7 @@ function ConversationPanel({
   const sendLabel = noteMode
     ? "Add Note"
     : effectiveSendMode === "customer_language"
-      ? "Send Translated"
+      ? "Send In Customer's Language"
       : effectiveSendMode === "reply_and_resolve"
         ? "Send & Resolve"
         : "Send";
@@ -1907,6 +1907,11 @@ export default function HelpDesk() {
   const pendingConfirmation = pendingStatus
     ? STATUS_CONFIRMATIONS[pendingStatus]
     : null;
+  // Changing the customer's language decides the language of every reply, so
+  // it waits for a yes too.
+  const [pendingLanguage, setPendingLanguage] = useState<TicketLanguage | null>(
+    null,
+  );
   // Taking a tag off changes the ticket's SLA, so it waits for a yes too.
   const [pendingTagRemoval, setPendingTagRemoval] = useState<{
     id: number;
@@ -2013,6 +2018,12 @@ export default function HelpDesk() {
         : [activeQueue],
     [appliedFilters.statuses, activeQueue],
   );
+  // The socket reads them from here: reconnecting it on every tab switch
+  // dropped the events sent while it was down.
+  const listStatusesRef = useRef(listStatuses);
+  useEffect(() => {
+    listStatusesRef.current = listStatuses;
+  }, [listStatuses]);
   // On a reload or shared link with `?status=`, open that status's tab.
   useEffect(() => {
     if (appliedStatuses.length) setActiveQueue(appliedStatuses[0]);
@@ -2129,7 +2140,7 @@ export default function HelpDesk() {
 
           // A status that changed on its own (a customer reply reopening a
           // closed ticket) takes the ticket out of the queue being viewed.
-          if (!listStatuses.includes(updatedTicket.status)) {
+          if (!listStatusesRef.current.includes(updatedTicket.status)) {
             return currentRows.filter((row) => row.id !== incomingTicket.id);
           }
 
@@ -2138,7 +2149,7 @@ export default function HelpDesk() {
           );
         }
 
-        if (!listStatuses.includes(incomingTicket.status)) {
+        if (!listStatusesRef.current.includes(incomingTicket.status)) {
           return currentRows;
         }
 
@@ -2178,7 +2189,9 @@ export default function HelpDesk() {
         };
       });
     },
-    [listStatuses],
+    // The ref, not the statuses: a new callback per tab would reconnect
+    // the socket.
+    [listStatusesRef],
   );
 
   const appendSocketMessage = useCallback(
@@ -2375,7 +2388,7 @@ export default function HelpDesk() {
 
               // The reply may have reopened the ticket, moving it to
               // another queue.
-              if (!listStatuses.includes(updatedTicket.status)) {
+              if (!listStatusesRef.current.includes(updatedTicket.status)) {
                 return rowsWithoutTicket;
               }
 
@@ -2388,7 +2401,7 @@ export default function HelpDesk() {
               return [updatedTicket, ...rowsWithoutTicket];
             }
 
-            if (!listStatuses.includes(incomingTicket.status)) {
+            if (!listStatusesRef.current.includes(incomingTicket.status)) {
               return currentRows;
             }
 
@@ -2463,9 +2476,9 @@ export default function HelpDesk() {
     };
     // Reopening the socket on mark-read handler changes would churn the
     // connection; the handler is invoked with fresh state via refs.
+    // Not on a tab switch either: the tab's statuses come from a ref too.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
-    activeQueue,
     appendSocketMessage,
     session?.user?.access_token,
     storeCode,
@@ -2691,7 +2704,16 @@ export default function HelpDesk() {
   }, [dispatch, storeCode, activeTicketId]);
 
   useEffect(() => {
-    if (!FetchSupportTicketDetailsData) return;
+    // Only the open ticket's details: an answer that lands after a store
+    // switch (or after another ticket was opened) must not bring the old
+    // ticket back into the list, conversation and sidebar.
+    if (
+      !FetchSupportTicketDetailsData ||
+      FetchSupportTicketDetailsData.id !==
+        currentActiveSupportTicketIdRef.current
+    ) {
+      return;
+    }
 
     startTransition(() => {
       setActiveSupportTicket(FetchSupportTicketDetailsData);
@@ -3896,8 +3918,10 @@ export default function HelpDesk() {
             staff={assignableStaff}
             canAssign={canAssign}
             onAssign={handleStaffAssign}
-            onLanguageSentimentChange={
-              handleSupportTicketLanguageSentimentUpdate
+            onLanguageSentimentChange={(payload) =>
+              payload.language
+                ? setPendingLanguage(payload.language)
+                : handleSupportTicketLanguageSentimentUpdate(payload)
             }
             availableTags={ticketTags ?? []}
             isTagPickerOpen={showTagPicker}
@@ -3980,6 +4004,44 @@ export default function HelpDesk() {
               }}
             >
               {pendingConfirmation?.action}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        open={pendingLanguage !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingLanguage(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Change Customer&apos;s Language?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              The customer&apos;s language will change to{" "}
+              <span className="font-semibold text-foreground">
+                {SUPPORTED_LANGUAGES.find(
+                  (language) => language.code === pendingLanguage,
+                )?.name ?? pendingLanguage}
+              </span>
+              . Replies sent in the customer&apos;s language will go out in this
+              language.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (pendingLanguage)
+                  handleSupportTicketLanguageSentimentUpdate({
+                    language: pendingLanguage,
+                  });
+              }}
+            >
+              Change Language
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
