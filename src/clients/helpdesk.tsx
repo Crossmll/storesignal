@@ -2530,6 +2530,9 @@ export default function HelpDesk() {
         ? { created_to: endOfDay(appliedFilters.createdTo) }
         : {}),
     };
+    // The "all" tab sends no status, so the API returns tickets of every
+    // status.
+    if (activeQueue === "all") delete filters.status;
 
     // The sidebar view is the narrower of the two: it replaces, rather than
     // adds to, whatever the filter panel set for the same field.
@@ -2614,6 +2617,7 @@ export default function HelpDesk() {
     storeCode,
     page,
     listStatuses,
+    activeQueue,
     activeFilter,
     debouncedSearch,
     appliedFilters,
