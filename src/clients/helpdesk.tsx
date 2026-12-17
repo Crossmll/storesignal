@@ -1907,6 +1907,11 @@ export default function HelpDesk() {
   const pendingConfirmation = pendingStatus
     ? STATUS_CONFIRMATIONS[pendingStatus]
     : null;
+  // Changing the customer's language decides the language of every reply, so
+  // it waits for a yes too.
+  const [pendingLanguage, setPendingLanguage] = useState<TicketLanguage | null>(
+    null,
+  );
   // Taking a tag off changes the ticket's SLA, so it waits for a yes too.
   const [pendingTagRemoval, setPendingTagRemoval] = useState<{
     id: number;
@@ -3913,8 +3918,10 @@ export default function HelpDesk() {
             staff={assignableStaff}
             canAssign={canAssign}
             onAssign={handleStaffAssign}
-            onLanguageSentimentChange={
-              handleSupportTicketLanguageSentimentUpdate
+            onLanguageSentimentChange={(payload) =>
+              payload.language
+                ? setPendingLanguage(payload.language)
+                : handleSupportTicketLanguageSentimentUpdate(payload)
             }
             availableTags={ticketTags ?? []}
             isTagPickerOpen={showTagPicker}
@@ -3997,6 +4004,44 @@ export default function HelpDesk() {
               }}
             >
               {pendingConfirmation?.action}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        open={pendingLanguage !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingLanguage(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Change Customer&apos;s Language?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              The customer&apos;s language will change to{" "}
+              <span className="font-semibold text-foreground">
+                {SUPPORTED_LANGUAGES.find(
+                  (language) => language.code === pendingLanguage,
+                )?.name ?? pendingLanguage}
+              </span>
+              . Replies sent in the customer&apos;s language will go out in this
+              language.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (pendingLanguage)
+                  handleSupportTicketLanguageSentimentUpdate({
+                    language: pendingLanguage,
+                  });
+              }}
+            >
+              Change Language
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
