@@ -164,21 +164,26 @@ export function CurrentPlanCard({
       ? "Unpaid"
       : autoRenew && !autoRenew.cancel_at_cycle_end && autoRenew.next_charge_on
         ? formatDate(autoRenew.next_charge_on)
-        : yearly
+        : // A cancelled plan, yearly too, is not charged again.
+          yearly && !autoRenew?.cancel_at_cycle_end
           ? formatDate(yearly.ends_on)
           : credits.plan
             ? "Not renewing"
             : "—";
   // In the trial the last fact says what happens when it ends.
+  // A yearly plan's own month only adds that month's balance: the plan runs
+  // to the end of its paid year.
   const endDate = trial
     ? trialRenews
       ? "Plan Starts"
       : "Store Pauses"
-    : credits.end_date
-      ? formatDate(credits.end_date)
-      : overview.paid_until
-        ? formatDate(overview.paid_until)
-        : "—";
+    : yearly
+      ? formatDate(yearly.ends_on)
+      : credits.end_date
+        ? formatDate(credits.end_date)
+        : overview.paid_until
+          ? formatDate(overview.paid_until)
+          : "—";
   // A plan that renews, or a change that can still be undone, can be cancelled.
   const canCancel = Boolean(
     (autoRenew && !autoRenew.cancel_at_cycle_end) || scheduled?.can_cancel,

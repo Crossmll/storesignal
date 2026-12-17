@@ -164,7 +164,6 @@ export type BillingOverview = {
     plan: PlanRef;
     amount: string;
     currency: string;
-    /** Shopify renews yearly plans too; Razorpay's auto-renew is monthly. */
     billing_cycle?: "monthly" | "yearly";
     status: string;
     cancel_at_cycle_end: boolean;
