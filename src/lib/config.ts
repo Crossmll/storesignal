@@ -883,6 +883,7 @@ export const WRITING_RULE_DESCRIPTION_OVERRIDES: Record<string, string> = {
 // the order the user walks through them.
 export const ONBOARDING_STEPS = [
   { value: "store_setup", label: "Connect The Store" },
+  { value: "plan", label: "Choose Your Plan" },
   { value: "go_live", label: "Go Live On Store" },
   { value: "brand_voice", label: "Set Up Brand Voice" },
 ] as const;

@@ -215,9 +215,11 @@ export function PlanSummaryCard({
   // above the page already says when the store pauses.
   const endsOn = overview.grace
     ? null
-    : renews
-      ? autoRenew?.next_charge_on
-      : credits.end_date;
+    : credits.is_trial
+      ? credits.trial_ends_on
+      : renews
+        ? autoRenew?.next_charge_on
+        : credits.end_date;
   const monthly = credits.monthly_credits ?? 0;
   const balance = Number(credits.balance);
   const days = attention.days_left;
@@ -274,8 +276,10 @@ export function PlanSummaryCard({
     attention.reason === "expiry" || (onTrial && attention.level > 0);
   if (!noPlan && !lowBalance && !expiring) return null;
   // The one action, named for what fixes it.
-  const action =
-    noPlan || onTrial
+  // A trial of a chosen plan (SA-608) can only be started now.
+  const action = credits.is_trial
+    ? "Activate Now"
+    : noPlan || onTrial
       ? "Choose A Plan"
       : attention.reason === "credits"
         ? "Add Balance"

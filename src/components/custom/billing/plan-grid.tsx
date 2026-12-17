@@ -66,6 +66,7 @@ function bestYearlySaving(plans: BillingPlan[]): number {
  * starts come from the backend; this only draws them.
  */
 export default function PlanGrid({
+  description = "A higher plan starts today. A smaller plan starts when your current plan period ends.",
   plans,
   isLoading,
   cycle,
@@ -73,6 +74,8 @@ export default function PlanGrid({
   disabled,
   onChoose,
 }: {
+  /** The line under the heading (onboarding has its own). */
+  description?: string;
   plans: BillingPlan[];
   isLoading: boolean;
   cycle: Cycle;
@@ -101,12 +104,11 @@ export default function PlanGrid({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <Typography variant="h5" as="h3">
-            Choose your plan
+            Choose Your Plan
           </Typography>
 
           <Typography className="text-sm font-normal leading-5 text-muted-foreground">
-            A higher plan starts today. A smaller plan starts when your current
-            plan period ends.
+            {description}
           </Typography>
         </div>
 
@@ -164,7 +166,8 @@ export default function PlanGrid({
           const primary =
             choice.action === "upgrade" ||
             choice.action === "subscribe" ||
-            choice.action === "switch";
+            choice.action === "switch" ||
+            choice.action === "activate";
           // "Active" (renew included) and "Currently Not Available" can't be
           // clicked; a plan that stops renewing is kept from the plan card.
           const locked =
@@ -323,7 +326,9 @@ export default function PlanGrid({
                     disabled={disabled || locked}
                     onClick={() => onChoose(plan, choice)}
                   >
-                    {actionLabel(choice.action, plan.name)}
+                    {choice.free_trial && choice.trial_days > 0
+                      ? "Start Free Trial"
+                      : actionLabel(choice.action, plan.name)}
                   </Button>
                 )}
               </div>
