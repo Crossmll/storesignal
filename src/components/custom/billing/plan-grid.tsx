@@ -35,8 +35,6 @@ function bestYearlySaving(plans: BillingPlan[]) {
   return Math.round(best * 100);
 }
 
-
-
 /**
  * Every plan as a card, for one billing cycle, with the Monthly / Yearly
  * switch. What each button does (upgrade, downgrade, current…) and when it
@@ -87,11 +85,6 @@ export default function PlanGrid({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <Typography variant="h5" as="h3">
-            Plans
-          </Typography>
-          <Typography variant="muted">
-            A higher plan starts today. A smaller plan starts when your current
-            plan&apos;s paid period ends.
             Choose Your Plan
           </Typography>
 
@@ -155,10 +148,7 @@ export default function PlanGrid({
             <div
               key={plan.id}
               className={cn(
-                "relative flex flex-col gap-4 rounded-xl bg-card p-5 shadow-xs ring-1 ring-foreground/10",
-                popular && "ring-2 ring-primary shadow-md",
-                choice.is_current && "ring-2 ring-primary",
-                "relative flex h-full min-w-0 flex-col rounded-2xl bg-card p-5",
+                "relative flex h-full min-w-0 flex-col gap-4 rounded-2xl bg-card p-5",
                 "border border-border/70 shadow-sm",
                 "transition-all duration-200",
                 "hover:-translate-y-0.5 hover:shadow-md",
@@ -173,11 +163,6 @@ export default function PlanGrid({
                 </Badge>
               )}
 
-              {/* Name (the plan in force says "Active" on its button) */}
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <Typography variant="h6" as="h4">
-                    {plan.name}
               {/* Plan heading and description */}
               <div className="min-h-[64px]">
                 <h4 className="text-lg font-semibold leading-6 tracking-tight text-foreground">
@@ -188,39 +173,12 @@ export default function PlanGrid({
                   <Typography className="mt-1.5 text-sm font-normal leading-5 text-muted-foreground">
                     {plan.description}
                   </Typography>
-                  {plan.description && (
-                    <Typography variant="caption" as="p">
-                      {plan.description}
-                    </Typography>
-                  )}
-                </div>
+                )}
               </div>
 
-              {/* Price */}
-              <div className="flex flex-col gap-1">
-                <div className="flex items-baseline gap-1">
-                  <span className="text-3xl font-semibold tracking-tight tabular-nums">
-                    {custom ? "Custom" : formatMoney(price, plan.currency)}
-                  </span>
-                  {!custom && (
-                    <span className="text-sm text-muted-foreground">
-                      / {yearly ? "year" : "month"}
-                    </span>
-                  )}
-                </div>
-                {yearly && (
-                  <Typography variant="caption" as="p" className="min-h-4">
-                    {custom
-                      ? ""
-                      : `${formatMoney(Math.round(price / 12), plan.currency)} a month${
-                          yearlySaving > 0
-                            ? `, you save ${formatMoney(yearlySaving, plan.currency)}`
-                            : ""
-                        }`}
-                  </Typography>
               {/* Pricing */}
               <div className="mt-2 min-h-[46px]">
-                {enterprise ? (
+                {custom ? (
                   <Typography className="text-[40px] font-bold leading-[46px] tracking-tight text-foreground tabular-nums">
                     Custom
                   </Typography>
@@ -237,6 +195,17 @@ export default function PlanGrid({
                       </span>
                     </div>
                   </>
+                )}
+                {yearly && (
+                  <Typography variant="caption" as="p" className="min-h-4">
+                    {custom
+                      ? ""
+                      : `${formatMoney(Math.round(price / 12), plan.currency)} a month${
+                          yearlySaving > 0
+                            ? `, you save ${formatMoney(yearlySaving, plan.currency)}`
+                            : ""
+                        }`}
+                  </Typography>
                 )}
               </div>
 
@@ -293,7 +262,7 @@ export default function PlanGrid({
 
               {/* Action */}
               <div className="mt-auto flex flex-col">
-                {contactSales ? (
+                {custom ? (
                   <Button
                     variant="outline"
                     disabled={contacting}
@@ -314,7 +283,6 @@ export default function PlanGrid({
                     disabled={disabled || locked}
                     onClick={() => onChoose(plan, choice)}
                   >
-                    {actionLabel(choice.action)}
                     {choice.free_trial && choice.trial_days > 0
                       ? "Start Free Trial"
                       : actionLabel(choice.action, plan.name)}

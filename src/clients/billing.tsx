@@ -32,9 +32,9 @@ import {
   fetchBillingOverview,
   fetchBillingPlans,
   fetchTopUpPacks,
-  requestPlanContact, 
+  requestPlanContact,
   verifyBillingPayment,
-  type BillingPlan, 
+  type BillingPlan,
   type CancelReason,
   type CheckoutRequest,
   type CheckoutResult,
@@ -124,13 +124,12 @@ export default function Billing({
   const [confirm, setConfirm] = useState(false);
   const [contacting, setContacting] = useState(false);
   const [contactMessage, setContactMessage] = useState<string | null>(null);
-  
+
   // Which payment is waiting, e.g. "top_up-3", so only its button spins.
   const [busy, setBusy] = useState<string | null>(null);
   // Set before the first await: a fast double click can't start two payments.
   const paying = useRef(false);
   const contacted = useRef(new Set<string>());
-
 
   // Plan and credits belong to the picked store; reloaded when it changes.
   const storeCode = useAppSelector(
@@ -368,7 +367,7 @@ export default function Billing({
     });
   };
 
-    const handleContact = async (plan: BillingPlan, targetCycle: Cycle) => {
+  const handleContact = async (plan: BillingPlan, targetCycle: Cycle) => {
     const key = `${plan.id}-${targetCycle}`;
     setContacting(true);
     try {
@@ -463,8 +462,8 @@ export default function Billing({
         onCycleChange={setCycle}
         disabled={!enabled || busy !== null}
         onChoose={(plan, choice) => setTarget({ plan, cycle, choice })}
-        onContact={handleContact} 
-        contacting={contacting} 
+        onContact={handleContact}
+        contacting={contacting}
       />
       <ContactSuccessDialog
         message={contactMessage}
