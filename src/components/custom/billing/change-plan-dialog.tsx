@@ -103,9 +103,6 @@ export default function ChangePlanDialog({
   // The free trial: a first plan starts it, a plan changed in it carries on.
   const trialStart = choice.free_trial && choice.trial_days > 0;
   const activate = choice.action === "activate";
-  // A Shopify plan, and any plan bought in the free trial, renews by itself
-  // every year; other Razorpay yearly plans are paid once.
-  const renewsYearly = onShopify || choice.free_trial || activate;
   const title = target.keep
     ? `Keep ${plan.name} (${cycle})`
     : trialStart
@@ -147,7 +144,7 @@ export default function ChangePlanDialog({
   }
   if (choice.free_trial) {
     // Said above, with the trial.
-  } else if (!onShopify && !yearly && payToday === 0) {
+  } else if (!onShopify && payToday === 0) {
     notes.push({
       text: `You pay nothing today. Your first payment of ${formatMoney(choice.amount, currency)} is on ${startsWhen}. Razorpay may take a small amount to set up auto-pay and gives it back.`,
     });
@@ -171,10 +168,8 @@ export default function ChangePlanDialog({
   choice.warnings.forEach((text) => notes.push({ warn: true, text }));
   notes.push({
     text: yearly
-      ? renewsYearly
-        ? "Renews every year. We add your balance every month."
-        : "You pay once for the whole year. We add your balance every month and email you before the year ends."
-      : "Renews every month. You can cancel any time.",
+      ? "Renews every year until you cancel. We add your balance every month."
+      : "Renews every month until you cancel.",
   });
 
   return (
@@ -216,11 +211,7 @@ export default function ChangePlanDialog({
             <dt className="text-muted-foreground">Price</dt>
             <dd className="text-right tabular-nums">
               {formatMoney(choice.amount, currency)}{" "}
-              {yearly
-                ? renewsYearly
-                  ? "every year"
-                  : "once for the year"
-                : "every month"}
+              {yearly ? "every year" : "every month"}
             </dd>
           </dl>
           {!onShopify && (
