@@ -63,7 +63,6 @@ import { cn, goBackOr } from "@/lib/utils";
 import {
   FetchCustomerDetails,
   FetchCustomerProfile,
-  FetchShopperJourney,
   FetchShopperJourneySummary,
   type CustomerActivity,
   type CustomerProfile,
@@ -564,7 +563,6 @@ export default function CustomerDetail({ customerId }: { customerId: number }) {
     if (!storeCode) return;
     dispatch(FetchCustomerDetails({ storeCode, customerId }));
     dispatch(FetchCustomerProfile({ storeCode, customerId }));
-    dispatch(FetchShopperJourney({ storeCode, shopper }));
     dispatch(FetchShopperJourneySummary({ storeCode, shopper }));
   }, [dispatch, storeCode, customerId, shopper]);
 
