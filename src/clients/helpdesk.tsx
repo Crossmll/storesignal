@@ -153,6 +153,7 @@ import {
   type SupportTicketCustomer,
   type SupportTicketOrdering,
   type SupportTicketStatus,
+  type HelpdeskQueue,
   type SupportTicketTagData,
   type SupportTicketFilterCounts,
   type SupportTicketFilters,
@@ -440,11 +441,9 @@ const queues = [
 const statusFilterOptions = [
   { key: "resolved", label: "Resolved" },
   { key: "closed", label: "Closed" },
+  // Not a status: lists tickets of every status.
   { key: "all", label: "All" },
 ] as const;
-
-// The selected tab: a status, or "all" for tickets of every status.
-type HelpdeskQueue = SupportTicketStatus | "all";
 
 const DEFAULT_SORT_ORDER: SupportTicketOrdering = "last_updated";
 
@@ -613,7 +612,7 @@ function TicketListPanel({
   onApplyFilters: () => void;
   /** Clears the filters and applies that at once, without "Show Results". */
   onClearFilters: () => void;
-  supportTicketStatusCount: SupportTicketStatusCounts & { all?: number };
+  supportTicketStatusCount: SupportTicketStatusCounts;
 }) {
   const subSidebar = useSubSidebar();
   const isPhone = useIsMobile();
@@ -1866,9 +1865,9 @@ export default function HelpDesk() {
   // tab only.
   const activeQueue = useAppSelector(
     (state) => state.GetSupportTicketsReducer.HelpdeskQueue,
-  ) as HelpdeskQueue;
+  );
   const setActiveQueue = (queue: HelpdeskQueue) =>
-    dispatch(setHelpdeskQueue(queue as SupportTicketStatus));
+    dispatch(setHelpdeskQueue(queue));
   // Back on "Open" next time, as it was when the tab was local to the screen.
   useEffect(
     () => () => {
