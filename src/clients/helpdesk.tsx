@@ -446,15 +446,6 @@ const statusFilterOptions = [
 // The selected tab: a status, or "all" for tickets of every status.
 type HelpdeskQueue = SupportTicketStatus | "all";
 
-// What the "all" tab fetches.
-const ALL_STATUSES: SupportTicketStatus[] = [
-  "open",
-  "reopen",
-  "snoozed",
-  "resolved",
-  "closed",
-];
-
 const DEFAULT_SORT_ORDER: SupportTicketOrdering = "last_updated";
 
 const SORT_OPTIONS: { key: SupportTicketOrdering; label: string }[] = [
@@ -2025,7 +2016,7 @@ export default function HelpDesk() {
   const listStatuses = useMemo<SupportTicketStatus[]>(
     () =>
       activeQueue === "all"
-        ? ALL_STATUSES
+        ? (Object.keys(STATUS_TRANSITIONS) as SupportTicketStatus[])
         : appliedFilters.statuses.some((status) => status === activeQueue)
           ? (appliedFilters.statuses as SupportTicketStatus[])
           : [activeQueue],
