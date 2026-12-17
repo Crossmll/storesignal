@@ -1152,7 +1152,7 @@ function ConversationPanel({
   const sendLabel = noteMode
     ? "Add Note"
     : effectiveSendMode === "customer_language"
-      ? "Send Translated"
+      ? "Send In Customer's Language"
       : effectiveSendMode === "reply_and_resolve"
         ? "Send & Resolve"
         : "Send";
