@@ -96,7 +96,6 @@ export default function AiDisclaimer() {
     (state) => state.GetCustomizationReducer.FetchWidgetCustomizationState,
   );
 
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savedValues, setSavedValues] =
     useState<DisclaimerFormValues>(initialValues);
@@ -152,12 +151,10 @@ export default function AiDisclaimer() {
 
   useEffect(() => {
     if (storeId == null) {
-      setLoading(false);
       return;
     }
 
     let active = true;
-    setLoading(true);
 
     (async () => {
       const result = await dispatch(FetchWidgetCustomization(storeId));
@@ -174,8 +171,6 @@ export default function AiDisclaimer() {
         setSavedValues(values);
         formik.resetForm({ values });
       }
-
-      setLoading(false);
     })();
 
     return () => {
@@ -190,7 +185,7 @@ export default function AiDisclaimer() {
   const previewRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (loading || isLoading || storeId == null) return;
+    if (isLoading || storeId == null) return;
 
     const root = previewRef.current;
     if (!root) return;
@@ -219,7 +214,7 @@ export default function AiDisclaimer() {
       timers.forEach((id) => window.clearTimeout(id));
       root.removeAttribute("inert");
     };
-  }, [loading, isLoading, storeId]);
+  }, [isLoading, storeId]);
 
   const disclaimer: AiDisclaimer | null =
     formik.values.ai_disclaimer_title || formik.values.ai_disclaimer_description
@@ -312,12 +307,11 @@ export default function AiDisclaimer() {
 
   const isDirty = JSON.stringify(formik.values) !== JSON.stringify(savedValues);
 
-  if (loading || isLoading) {
-    return <LoadingState label="Loading AI Disclaimer…" />;
-  }
-
   if (storeId == null) {
     return <LoadingState label="Select a store to manage its AI Disclaimer." />;
+  }
+  if (isLoading) {
+    return <LoadingState label="Loading AI Disclaimer…" />;
   }
 
   return (
