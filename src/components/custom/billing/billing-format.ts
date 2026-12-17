@@ -57,6 +57,8 @@ export function actionLabel(action: PlanAction, planName?: string) {
       return "Active";
     case "subscribe":
       return planName ? `Choose ${planName}` : "Choose Plan";
+    case "activate":
+      return "Activate Now";
     case "upgrade":
     case "switch":
       return "Upgrade";

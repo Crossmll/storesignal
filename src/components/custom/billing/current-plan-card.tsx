@@ -9,6 +9,7 @@ import {
   IconCircleCheckFilled,
   IconCrown,
   IconRefresh,
+  IconSparkles,
 } from "@tabler/icons-react";
 
 import {
@@ -93,6 +94,7 @@ export function CurrentPlanCard({
   onTurnOff,
   canKeep,
   onKeepPlan,
+  onActivate,
 }: {
   credits: CreditStatus | null;
   overview: BillingOverview | null;
@@ -102,6 +104,8 @@ export function CurrentPlanCard({
   canKeep: boolean;
   /** Keep the current plan (instead of a scheduled change, or after it stops renewing). */
   onKeepPlan: () => void;
+  /** Start the trial's plan today (only given during the free trial). */
+  onActivate?: () => void;
 }) {
   if (!credits || !overview) {
     return <Skeleton className="h-44 rounded-xl desktop:col-span-2" />;
@@ -116,18 +120,23 @@ export function CurrentPlanCard({
   const failing =
     autoRenew?.status === "pending" || autoRenew?.status === "halted";
   const onShopify = overview.provider === "shopify";
+  const trial = credits.is_trial;
+  // The trial goes on into the paid plan unless the owner cancelled it.
+  const trialRenews = Boolean(autoRenew && !autoRenew.cancel_at_cycle_end);
   // Badge: where the renewal stands.
   const status: { label: string; tone: BadgeTone } | null = failing
     ? { label: "Payment Failing", tone: "danger" }
-    : autoRenew && !autoRenew.cancel_at_cycle_end
-      ? { label: "Auto-Renew On", tone: "success" }
-      : autoRenew
-        ? { label: "Auto-Renew Off", tone: "neutral" }
-        : yearly
-          ? { label: "Paid For The Year", tone: "info" }
-          : null;
+    : trial
+      ? null
+      : autoRenew && !autoRenew.cancel_at_cycle_end
+        ? { label: "Auto-Renew On", tone: "success" }
+        : autoRenew
+          ? { label: "Auto-Renew Off", tone: "neutral" }
+          : yearly
+            ? { label: "Paid For The Year", tone: "info" }
+            : null;
 
-  const price = autoRenew
+  const planPrice = autoRenew
     ? `${formatMoney(autoRenew.amount, autoRenew.currency)} / ${
         autoRenew.billing_cycle === "yearly" ? "year" : "month"
       }`
@@ -136,24 +145,40 @@ export function CurrentPlanCard({
       : credits.is_free
         ? "Free"
         : null;
+  // In the trial the title says "Free Trial"; the plan and its price come
+  // after it, in the notice below.
+  const price = trial ? null : planPrice;
+  const planLabel =
+    trial && autoRenew
+      ? `${credits.plan?.name} (${planPrice})`
+      : credits.plan?.name;
 
   // The three facts shown in the row below, each with an icon.
   const startDate = credits.start_date ? formatDate(credits.start_date) : "—";
   // In its grace days the renewal day has passed unpaid: no past date.
-  const nextRenewal = grace
-    ? "Unpaid"
-    : autoRenew && !autoRenew.cancel_at_cycle_end && autoRenew.next_charge_on
-      ? formatDate(autoRenew.next_charge_on)
-      : yearly
-        ? formatDate(yearly.ends_on)
-        : credits.plan
-          ? "Not renewing"
-          : "—";
-  const endDate = credits.end_date
-    ? formatDate(credits.end_date)
-    : overview.paid_until
-      ? formatDate(overview.paid_until)
-      : "—";
+  const nextRenewal = trial
+    ? credits.trial_ends_on
+      ? formatDate(credits.trial_ends_on)
+      : "—"
+    : grace
+      ? "Unpaid"
+      : autoRenew && !autoRenew.cancel_at_cycle_end && autoRenew.next_charge_on
+        ? formatDate(autoRenew.next_charge_on)
+        : yearly
+          ? formatDate(yearly.ends_on)
+          : credits.plan
+            ? "Not renewing"
+            : "—";
+  // In the trial the last fact says what happens when it ends.
+  const endDate = trial
+    ? trialRenews
+      ? "Plan Starts"
+      : "Store Pauses"
+    : credits.end_date
+      ? formatDate(credits.end_date)
+      : overview.paid_until
+        ? formatDate(overview.paid_until)
+        : "—";
   // A plan that renews, or a change that can still be undone, can be cancelled.
   const canCancel = Boolean(
     (autoRenew && !autoRenew.cancel_at_cycle_end) || scheduled?.can_cancel,
@@ -172,7 +197,7 @@ export function CurrentPlanCard({
             <div className="flex flex-col gap-0.5">
               <div className="flex flex-wrap items-center gap-2">
                 <Typography variant="h4" as="h3">
-                  {credits.plan?.name ?? "No Plan"}
+                  {trial ? "Free Trial" : (credits.plan?.name ?? "No Plan")}
                 </Typography>
                 {price && (
                   <Typography
@@ -200,9 +225,11 @@ export function CurrentPlanCard({
                     className="size-2 shrink-0 rounded-full bg-destructive"
                     aria-hidden
                   />
-                  {credits.plan
-                    ? "Balance used up, so your chat widget is offline. Add balance to turn it back on."
-                    : "Your chat widget is offline. Choose a plan to turn it back on."}
+                  {trial
+                    ? "Trial balance used up, so your chat widget is offline. Activate your plan to turn it back on."
+                    : credits.plan
+                      ? "Balance used up, so your chat widget is offline. Add balance to turn it back on."
+                      : "Your chat widget is offline. Choose a plan to turn it back on."}
                 </p>
               )}
             </div>
@@ -223,8 +250,16 @@ export function CurrentPlanCard({
         {/* Key facts */}
         <dl className="grid grid-cols-1 gap-2 rounded-xl bg-muted/50 px-4 py-3 sm:grid-cols-3 sm:gap-3">
           <Fact icon={IconCalendar} label="Start Date" value={startDate} />
-          <Fact icon={IconRefresh} label="Next Renewal" value={nextRenewal} />
-          <Fact icon={IconCalendarEvent} label="End Date" value={endDate} />
+          <Fact
+            icon={IconRefresh}
+            label={trial ? "Trial Ends" : "Next Renewal"}
+            value={nextRenewal}
+          />
+          <Fact
+            icon={IconCalendarEvent}
+            label={trial ? "After Trial" : "End Date"}
+            value={endDate}
+          />
         </dl>
 
         {/* What needs attention, or what comes next */}
@@ -233,6 +268,24 @@ export function CurrentPlanCard({
             {onShopify
               ? "Our Shopify app isn't installed on your store. Install it again to change your plan or add balance."
               : "Online payments are not set up yet. Contact support to change your plan."}
+          </Notice>
+        )}
+        {/* Free trial: the owner can start the plan today. */}
+        {trial && onActivate && (
+          <Notice tone="info" icon={IconSparkles}>
+            <span>
+              {trialRenews
+                ? `${planLabel} starts when the trial ends. Activate it now to pay today and get its full balance.`
+                : `Want ${planLabel}? Activate it now to pay today and get its full balance.`}
+            </span>
+            <Button
+              size="sm"
+              className="-my-1 h-7"
+              disabled={busy || !overview.payments_enabled}
+              onClick={onActivate}
+            >
+              Activate Now
+            </Button>
           </Notice>
         )}
         {/* Unpaid renewal: the store keeps working until it pauses. */}
