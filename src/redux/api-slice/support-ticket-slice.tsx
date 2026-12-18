@@ -249,6 +249,9 @@ export type SupportTicket = {
   created_by?: SupportTicketAssignee | null;
   language?: TicketLanguage;
   sentiment?: TicketSentiment;
+  /** The linked order's id; sent by the ticket's details only. */
+  order?: number | null;
+  /** The linked order's number, e.g. "1042". */
   order_id?: string | null;
   /** The linked order's total and currency; sent by the ticket list only. */
   order_total?: string | null;
@@ -1132,13 +1135,64 @@ export const SupportTicketPriorityUpdate = createAsyncThunk(
   },
 );
 
-/** A change to a ticket's priority, language, sentiment or tags. */
+/**
+ * Link, change or unlink the order a ticket is about. `order` is the
+ * order's id, or null to unlink. The server only accepts one of the
+ * ticket customer's own orders, not one another active ticket already has.
+ */
+export const SupportTicketOrderUpdate = createAsyncThunk(
+  "SupportTicketOrderUpdate",
+  async (
+    {
+      storeCode,
+      ticketId,
+      order,
+    }: {
+      storeCode: string;
+      ticketId: number;
+      order: number | null;
+    },
+    thunkAPI,
+  ) => {
+    try {
+      const response = await axiosInstance.put(
+        `${ENDPOINTS.supportTicketOrderUpdate(ticketId)}?store_code=${storeCode}`,
+        { order },
+      );
+      return response.data.data as {
+        order: number | null;
+        order_id: string | null;
+      };
+    } catch (error) {
+      const response = isAxiosError(error) ? error.response : undefined;
+      const data = response?.data;
+      // The reason (another customer's order, one already on an active
+      // ticket, a closed ticket) comes back as a field or form error.
+      const reason =
+        data?.data?.order ?? data?.data?.non_field_errors ?? data?.message;
+
+      toast.error(
+        order === null
+          ? "Couldn't unlink the order."
+          : "Couldn't link the order.",
+        { description: reason || "Please try again later." },
+      );
+
+      return thunkAPI.rejectWithValue(data || "Couldn't update ticket order.");
+    }
+  },
+);
+
+/** A change to a ticket's priority, language, sentiment, tags or order. */
 export const SUPPORT_TICKET_CHANGE_TYPES = {
   PRIORITY_CHANGED: "priority_changed",
   LANGUAGE_CHANGED: "language_changed",
   SENTIMENT_CHANGED: "sentiment_changed",
   TAG_ADDED: "tag_added",
   TAG_REMOVED: "tag_removed",
+  ORDER_LINKED: "order_linked",
+  ORDER_CHANGED: "order_changed",
+  ORDER_UNLINKED: "order_unlinked",
 } as const;
 
 export type SupportTicketChangeType =
@@ -1373,6 +1427,7 @@ const ticketChangeThunks = isAnyOf(
   SupportTicketStatusUpdate.fulfilled,
   SupportTicketPriorityUpdate.fulfilled,
   SupportTicketLanguageSentimentUpdate.fulfilled,
+  SupportTicketOrderUpdate.fulfilled,
 );
 
 const SupportTicketsSlice = createSlice({

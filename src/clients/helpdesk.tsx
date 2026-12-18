@@ -142,6 +142,7 @@ import {
   SupportTicketCustomerLink,
   SupportTicketStatusUpdate,
   SupportTicketPriorityUpdate,
+  SupportTicketOrderUpdate,
   SupportTicketLanguageSentimentUpdate,
   SupportTicketMessagesTranslate,
   SupportTicketActivityFetch,
@@ -1917,6 +1918,11 @@ export default function HelpDesk() {
     id: number;
     name: string;
   } | null>(null);
+  // Unlinking an order waits for a yes; holds the order number shown.
+  const [pendingOrderUnlink, setPendingOrderUnlink] = useState<string | null>(
+    null,
+  );
+  const [isOrderUpdating, setIsOrderUpdating] = useState(false);
 
   // The open ticket's history, for the Activity tab. Only shown once it is
   // this ticket's.
@@ -3453,6 +3459,46 @@ export default function HelpDesk() {
     }
   };
 
+  // Links one of the customer's orders to the open ticket, changes it, or
+  // (with null) unlinks it.
+  const handleSupportTicketOrderUpdate = async (orderId: number | null) => {
+    const ticketId = currentActiveSupportTicketIdRef.current;
+    if (!storeCode || !ticketId) return;
+
+    setIsOrderUpdating(true);
+    try {
+      const updated = await dispatch(
+        SupportTicketOrderUpdate({ storeCode, ticketId, order: orderId }),
+      ).unwrap();
+
+      // The list row shows the order's total too; it is on the customer's
+      // orders the sidebar already holds.
+      const linked = updated.order
+        ? ticketCustomer?.orders?.find((order) => order.id === updated.order)
+        : null;
+      applyTicketRowUpdate(ticketId, {
+        order: updated.order,
+        order_id: updated.order_id,
+        order_total: linked?.total_price ?? null,
+        order_currency: linked?.currency ?? null,
+      });
+      // The change is now part of the ticket's history.
+      if (currentActiveSupportTicketIdRef.current === ticketId) {
+        loadActivity(ticketId);
+      }
+
+      toast.success("Linked order", {
+        description: updated.order_id
+          ? `Order #${updated.order_id} linked to this ticket.`
+          : "Order unlinked from this ticket.",
+      });
+    } catch {
+      // The thunk already showed why.
+    } finally {
+      setIsOrderUpdating(false);
+    }
+  };
+
   // Addressed by the customer rather than the ticket: the ticket-scoped
   // route resolved to this same shopper before doing anything, and a ticket
   // raised by a guest has nobody to refresh.
@@ -3954,6 +4000,11 @@ export default function HelpDesk() {
             onOrdersSync={handleCustomerOrderSync}
             orderSyncLoading={SyncCustomerOrdersIsLoading}
             ordersDisabled={ticketIsClosed}
+            onOrderChange={handleSupportTicketOrderUpdate}
+            onRequestOrderUnlink={() =>
+              setPendingOrderUnlink(activeSupportTicket.order_id ?? "")
+            }
+            orderUpdating={isOrderUpdating}
             otherTickets={otherCustomerTickets}
             otherTicketsLoading={FetchFreshdeskTicketIdIsLoading}
             onLinkCustomer={() => setIsLinkCustomerOpen(true)}
@@ -4074,6 +4125,39 @@ export default function HelpDesk() {
               }}
             >
               Remove Tag
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        open={pendingOrderUnlink !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingOrderUnlink(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Unlink This Order?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {pendingOrderUnlink ? (
+                <span className="font-semibold text-foreground">
+                  Order #{pendingOrderUnlink}
+                </span>
+              ) : (
+                "The order"
+              )}{" "}
+              will no longer be linked to this ticket. You can link it, or
+              another of the customer&apos;s orders, again later.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() => handleSupportTicketOrderUpdate(null)}
+            >
+              Unlink Order
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
