@@ -28,6 +28,13 @@ import {
   type AiDisclaimer,
 } from "@/redux/api-slice/customization-slice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+import {
+  DEFAULT_PRIMARY,
+  DEFAULT_SECONDARY,
+  DEFAULT_TERTIARY,
+  DEFAULT_WELCOME,
+  DEFAULT_GREETING,
+} from "@/lib/config";
 
 type DisclaimerFormValues = {
   ai_disclaimer_title: string;
@@ -38,12 +45,6 @@ const initialValues: DisclaimerFormValues = {
   ai_disclaimer_title: "",
   ai_disclaimer_description: "",
 };
-
-const DEFAULT_PRIMARY = "#6c5ce7";
-const DEFAULT_SECONDARY = "#f3f4f6";
-const DEFAULT_TERTIARY = "#dfe6e9";
-const DEFAULT_WELCOME = "What are you shopping for today?";
-const DEFAULT_GREETING = "Hi there! How can I help you today?";
 
 const validationSchema = z.object({
   ai_disclaimer_title: z
