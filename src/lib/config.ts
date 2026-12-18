@@ -1255,9 +1255,3 @@ export const MESSAGE_TOO_LONG_TEXT =
 
 // Image types the chat button icon accepts, the same as the logo's
 // (store/constants.py LAUNCHER_ICON_ALLOWED_EXTENSIONS on the backend).
-export const LAUNCHER_ICON_TYPES = [
-  "image/png",
-  "image/jpeg",
-  "image/svg+xml",
-  "image/webp",
-];

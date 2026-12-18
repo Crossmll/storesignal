@@ -1,12 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import {
   IconDeviceDesktop,
   IconDeviceMobile,
   IconMessageChatbot,
-  IconPencil,
-  IconPhoto,
   IconPlus,
   IconSparkles,
   IconTrash,
@@ -22,12 +20,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
   Field,
   FieldContent,
   FieldDescription,
@@ -38,7 +30,6 @@ import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import { Typography } from "@/components/ui/typography";
-import { LAUNCHER_ICON_TYPES } from "@/lib/config";
 import { cn } from "@/lib/utils";
 import type {
   DisplayStyle,
@@ -88,8 +79,6 @@ type CustomizationLauncherProps = {
   onDisplayChange: (value: DisplayStyle) => void;
   onMobileDisplayChange: (value: DisplayStyle) => void;
   onTextsChange: (texts: string[]) => void;
-  onIconUpload: (event: React.ChangeEvent<HTMLInputElement>) => void;
-  onRemoveIcon: () => void;
 };
 
 export default function CustomizationLauncher({
@@ -104,10 +93,7 @@ export default function CustomizationLauncher({
   onDisplayChange,
   onMobileDisplayChange,
   onTextsChange,
-  onIconUpload,
-  onRemoveIcon,
 }: CustomizationLauncherProps) {
-  const iconInputRef = useRef<HTMLInputElement | null>(null);
   const [device, setDevice] = useState<PreviewDevice>("desktop");
 
   return (
@@ -132,146 +118,6 @@ export default function CustomizationLauncher({
           iconUrl={iconUrl}
           themeColor={themeColor}
         />
-
-        <Field className="gap-2">
-          <div className="flex flex-col gap-1">
-            <FieldLabel>Position</FieldLabel>
-            <FieldDescription>
-              Along the bottom, or halfway up the left or right edge. Same on
-              desktop and mobile.
-            </FieldDescription>
-          </div>
-          <RadioGroup
-            value={position}
-            onValueChange={(value) =>
-              onPositionChange(value as LauncherPosition)
-            }
-            className="grid grid-cols-2 gap-3 sm:grid-cols-3"
-          >
-            {POSITIONS.map((option) => (
-              <FieldLabel
-                key={option.value}
-                htmlFor={`launcher-position-${option.value}`}
-                className="cursor-pointer"
-              >
-                <Field orientation="horizontal">
-                  <FieldContent>
-                    <PositionDiagram x={option.x} middle={option.middle} />
-                    <FieldTitle>{option.label}</FieldTitle>
-                  </FieldContent>
-                  <RadioGroupItem
-                    value={option.value}
-                    id={`launcher-position-${option.value}`}
-                  />
-                </Field>
-              </FieldLabel>
-            ))}
-          </RadioGroup>
-          <FieldErrorText message={fieldErrors?.launcher_position} />
-        </Field>
-
-        <Separator />
-
-        <DisplayChoice
-          id="launcher-display"
-          label="Desktop Display"
-          description="What the button shows on computers and tablets."
-          value={display}
-          onChange={onDisplayChange}
-          error={fieldErrors?.launcher_display}
-        />
-        <DisplayChoice
-          id="launcher-mobile-display"
-          label="Mobile Display"
-          description="What the button shows on phones, set apart from desktop."
-          value={mobileDisplay}
-          onChange={onMobileDisplayChange}
-          error={fieldErrors?.launcher_mobile_display}
-        />
-
-        <Separator />
-
-        <TextListField
-          id="launcher-text"
-          label="Button Text"
-          description={`Up to ${LAUNCHER_TEXT_LIMITS.count} short texts; at least one; the button shows them in turn.`}
-          texts={texts}
-          maxCount={LAUNCHER_TEXT_LIMITS.count}
-          maxLength={LAUNCHER_TEXT_LIMITS.max}
-          error={fieldErrors?.launcher_texts}
-          onChange={onTextsChange}
-        />
-
-        <Separator />
-
-        <Field className="gap-2">
-          <div className="flex flex-col gap-1">
-            <FieldLabel htmlFor="launcher-icon-upload">Button Icon</FieldLabel>
-            <FieldDescription>
-              PNG, JPG, SVG, or WEBP, up to 2MB. Leave empty to use the default
-              icon.
-            </FieldDescription>
-          </div>
-          <input
-            ref={iconInputRef}
-            id="launcher-icon-upload"
-            type="file"
-            accept={LAUNCHER_ICON_TYPES.join(",")}
-            className="hidden"
-            onChange={onIconUpload}
-          />
-          {/* Wrapper div: Field's vertical orientation stretches direct
-              children to w-full; the tile must stay a fixed square. */}
-          <div>
-            {iconUrl ? (
-              <div className="relative h-24 w-24">
-                {/* Plain <img>: iconUrl may be a temporary blob: object URL,
-                  which next/image does not support. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={iconUrl}
-                  alt="Chat button icon"
-                  className="h-24 w-24 rounded-md border bg-muted object-contain p-1"
-                />
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="icon"
-                      aria-label="Edit icon"
-                      className="absolute -right-2 -top-2 size-7 rounded-full shadow"
-                    >
-                      <IconPencil className="size-3.5" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem onSelect={onRemoveIcon}>
-                      <IconTrash />
-                      Remove Icon
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onSelect={() => iconInputRef.current?.click()}
-                    >
-                      <IconPhoto />
-                      Upload Image
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => iconInputRef.current?.click()}
-                aria-label="Upload icon"
-                className="flex h-24 w-24 items-center justify-center rounded-md border-2 border-dashed text-muted-foreground transition hover:bg-muted/50 hover:text-foreground"
-              >
-                <IconPlus className="size-6" />
-              </button>
-            )}
-          </div>
-          <FieldErrorText message={fieldErrors?.launcher_icon} />
-        </Field>
       </CardContent>
     </Card>
   );
