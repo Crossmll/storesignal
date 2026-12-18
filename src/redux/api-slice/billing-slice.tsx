@@ -529,6 +529,28 @@ export const cancelAutoRenew = createAsyncThunk(
   },
 );
 
+/** Asks the StoreSignal team to get in touch about a custom-priced plan. */
+export const requestPlanContact = createAsyncThunk(
+  "billing/requestPlanContact",
+  async (
+    body: { plan: number; billing_cycle: "monthly" | "yearly" },
+    thunkAPI,
+  ) => {
+    try {
+      const response = await axiosInstance.post(
+        ENDPOINTS.requestPlanContact(),
+        body,
+        { params: storeParams(thunkAPI.getState) },
+      );
+      return response.data.message as string;
+    } catch (error) {
+      return thunkAPI.rejectWithValue(
+        errorMessage(error, "Could not send your request."),
+      );
+    }
+  },
+);
+
 const BillingSlice = createSlice({
   name: "Billing",
   initialState: {

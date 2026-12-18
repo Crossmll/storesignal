@@ -195,6 +195,7 @@ export const ENDPOINTS = {
   // Filters go as query params (see fetchPaymentHistory in billing-slice).
   fetchPaymentHistory: () => "/billing/payments/history/",
   createBillingCheckout: () => "/billing/payments/checkout/",
+  requestPlanContact: () => "/core/payments/plan-contact/",
   verifyBillingPayment: () => "/billing/payments/verify/",
   cancelAutoRenew: () => "/billing/payments/cancel-auto-renew/",
   // Back from Shopify's approval page: the backend checks the charges.
