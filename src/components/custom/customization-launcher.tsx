@@ -118,6 +118,76 @@ export default function CustomizationLauncher({
           iconUrl={iconUrl}
           themeColor={themeColor}
         />
+        <Field className="gap-2">
+          <div className="flex flex-col gap-1">
+            <FieldLabel>Position</FieldLabel>
+            <FieldDescription>
+              Along the bottom, or halfway up the left or right edge. Same on
+              desktop and mobile.
+            </FieldDescription>
+          </div>
+          <RadioGroup
+            value={position}
+            onValueChange={(value) =>
+              onPositionChange(value as LauncherPosition)
+            }
+            className="grid grid-cols-2 gap-3 sm:grid-cols-3"
+          >
+            {POSITIONS.map((option) => (
+              <FieldLabel
+                key={option.value}
+                htmlFor={`launcher-position-${option.value}`}
+                className="cursor-pointer"
+              >
+                <Field orientation="horizontal">
+                  <FieldContent>
+                    <PositionDiagram x={option.x} middle={option.middle} />
+                    <FieldTitle>{option.label}</FieldTitle>
+                  </FieldContent>
+                  <RadioGroupItem
+                    value={option.value}
+                    id={`launcher-position-${option.value}`}
+                  />
+                </Field>
+              </FieldLabel>
+            ))}
+          </RadioGroup>
+          <FieldErrorText message={fieldErrors?.launcher_position} />
+        </Field>
+
+        <Separator />
+
+        <DisplayChoice
+          id="launcher-display"
+          label="Desktop Display"
+          description="What the button shows on computers and tablets."
+          value={display}
+          onChange={onDisplayChange}
+          error={fieldErrors?.launcher_display}
+        />
+        <DisplayChoice
+          id="launcher-mobile-display"
+          label="Mobile Display"
+          description="What the button shows on phones, set apart from desktop."
+          value={mobileDisplay}
+          onChange={onMobileDisplayChange}
+          error={fieldErrors?.launcher_mobile_display}
+        />
+
+        <Separator />
+
+        <TextListField
+          id="launcher-text"
+          label="Button Text"
+          description={`Up to ${LAUNCHER_TEXT_LIMITS.count} short texts; at least one; the button shows them in turn.`}
+          texts={texts}
+          maxCount={LAUNCHER_TEXT_LIMITS.count}
+          maxLength={LAUNCHER_TEXT_LIMITS.max}
+          error={fieldErrors?.launcher_texts}
+          onChange={onTextsChange}
+        />
+
+        <Separator />
       </CardContent>
     </Card>
   );
