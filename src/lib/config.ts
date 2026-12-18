@@ -1255,3 +1255,15 @@ export const MESSAGE_TOO_LONG_TEXT =
 
 // Image types the chat button icon accepts, the same as the logo's
 // (store/constants.py LAUNCHER_ICON_ALLOWED_EXTENSIONS on the backend).
+export const LAUNCHER_ICON_TYPES = [
+  "image/png",
+  "image/jpeg",
+  "image/svg+xml",
+  "image/webp",
+];
+// The largest icon the chat button accepts, the same as the logo's, used in AI Disclaimer and the chat button upload. 
+export const DEFAULT_PRIMARY = "#6c5ce7";
+export const DEFAULT_SECONDARY = "#f3f4f6";
+export const DEFAULT_TERTIARY = "#dfe6e9";
+export const DEFAULT_WELCOME = "What are you shopping for today?";
+export const DEFAULT_GREETING = "Hi there! How can I help you today?";
