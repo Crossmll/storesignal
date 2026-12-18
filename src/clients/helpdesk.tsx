@@ -153,6 +153,7 @@ import {
   type SupportTicketCustomer,
   type SupportTicketOrdering,
   type SupportTicketStatus,
+  type HelpdeskQueue,
   type SupportTicketTagData,
   type SupportTicketFilterCounts,
   type SupportTicketFilters,
@@ -440,6 +441,8 @@ const queues = [
 const statusFilterOptions = [
   { key: "resolved", label: "Resolved" },
   { key: "closed", label: "Closed" },
+  // Not a status: lists tickets of every status.
+  { key: "all", label: "All" },
 ] as const;
 
 const DEFAULT_SORT_ORDER: SupportTicketOrdering = "last_updated";
@@ -554,6 +557,7 @@ function TicketListPanel({
   activeTicketId,
   listStatuses,
   pickedStatuses,
+  activeQueue,
   activeFilter,
   filterCounts,
   onQueueChange,
@@ -582,12 +586,14 @@ function TicketListPanel({
   activeTicketId: number | null;
   /** The status of the selected tab; the list shows only these tickets. */
   listStatuses: SupportTicketStatus[];
+  /** The selected tab. */
+  activeQueue: HelpdeskQueue;
   /** The status picked in the filter, if any; it gets its own tab. */
-  pickedStatuses: SupportTicketStatus[];
+  pickedStatuses: HelpdeskQueue[];
   /** The left panel's view (`?filter=`), which names the list. */
   activeFilter: string;
   filterCounts: SupportTicketFilterCounts | null;
-  onQueueChange: (queue: SupportTicketStatus) => void;
+  onQueueChange: (queue: HelpdeskQueue) => void;
   sortOrder: SupportTicketOrdering;
   onSortChange: (order: SupportTicketOrdering) => void;
   onSelectTicket: (ticketId: number) => void;
@@ -911,7 +917,7 @@ function TicketListPanel({
       <div className="shrink-0 px-4 pb-3">
         <div className="hidden gap-0.5 rounded-lg bg-muted p-1 md:flex">
           {tabs.map((queue) => {
-            const active = listStatuses.includes(queue.key);
+            const active = activeQueue === queue.key;
             return (
               <button
                 key={queue.key}
@@ -936,7 +942,7 @@ function TicketListPanel({
         </div>
         <div className="flex gap-1.5 md:hidden">
           {tabs.map((queue) => {
-            const active = listStatuses.includes(queue.key);
+            const active = activeQueue === queue.key;
             return (
               <button
                 key={queue.key}
@@ -1860,7 +1866,7 @@ export default function HelpDesk() {
   const activeQueue = useAppSelector(
     (state) => state.GetSupportTicketsReducer.HelpdeskQueue,
   );
-  const setActiveQueue = (queue: SupportTicketStatus) =>
+  const setActiveQueue = (queue: HelpdeskQueue) =>
     dispatch(setHelpdeskQueue(queue));
   // Back on "Open" next time, as it was when the tab was local to the screen.
   useEffect(
@@ -2013,9 +2019,11 @@ export default function HelpDesk() {
   // the one added by the filter.
   const listStatuses = useMemo<SupportTicketStatus[]>(
     () =>
-      appliedFilters.statuses.some((status) => status === activeQueue)
-        ? appliedFilters.statuses
-        : [activeQueue],
+      activeQueue === "all"
+        ? (Object.keys(STATUS_TRANSITIONS) as SupportTicketStatus[])
+        : appliedFilters.statuses.some((status) => status === activeQueue)
+          ? (appliedFilters.statuses as SupportTicketStatus[])
+          : [activeQueue],
     [appliedFilters.statuses, activeQueue],
   );
   // The socket reads them from here: reconnecting it on every tab switch
@@ -2517,6 +2525,9 @@ export default function HelpDesk() {
         ? { created_to: endOfDay(appliedFilters.createdTo) }
         : {}),
     };
+    // The "all" tab sends no status, so the API returns tickets of every
+    // status.
+    if (activeQueue === "all") delete filters.status;
 
     // The sidebar view is the narrower of the two: it replaces, rather than
     // adds to, whatever the filter panel set for the same field.
@@ -2601,6 +2612,7 @@ export default function HelpDesk() {
     storeCode,
     page,
     listStatuses,
+    activeQueue,
     activeFilter,
     debouncedSearch,
     appliedFilters,
@@ -2850,7 +2862,7 @@ export default function HelpDesk() {
     setAttachmentSelection({ ticketId: null, files: [] });
   };
 
-  const handleQueueChange = (queue: SupportTicketStatus) => {
+  const handleQueueChange = (queue: HelpdeskQueue) => {
     // Switching tabs keeps the filter: its tab stays until the filter is
     // cleared.
     setActiveQueue(queue);
@@ -3763,6 +3775,7 @@ export default function HelpDesk() {
           rows={ticketRows}
           activeTicketId={activeSupportTicket?.id ?? null}
           listStatuses={listStatuses}
+          activeQueue={activeQueue}
           pickedStatuses={appliedFilters.statuses}
           activeFilter={activeFilter}
           filterCounts={FetchSupportTicketFilterCountsData}
