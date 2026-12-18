@@ -1261,3 +1261,9 @@ export const LAUNCHER_ICON_TYPES = [
   "image/svg+xml",
   "image/webp",
 ];
+
+export const DEFAULT_PRIMARY = "#6c5ce7";
+export const DEFAULT_SECONDARY = "#f3f4f6";
+export const DEFAULT_TERTIARY = "#dfe6e9";
+export const DEFAULT_WELCOME = "What are you shopping for today?";
+export const DEFAULT_GREETING = "Hi there! How can I help you today?";
